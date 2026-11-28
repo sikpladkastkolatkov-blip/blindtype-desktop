@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths-ignore: ['site/**', '.github/workflows/pages.yml']
+    paths-ignore: ['index.html', 'style.css', 'hands.js', 'site.js', 'img/**', 'robots.txt', 'sitemap.xml', 'favicon.*', 'apple-touch-icon.png', 'README.md']
 permissions:
   contents: write
 jobs:

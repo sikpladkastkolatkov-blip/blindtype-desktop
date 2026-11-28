@@ -1,159 +1,247 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
-  <title>Swift Nimble Exact Input System — тренажёр слепой печати</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тренажёр слепой печати для Windows и Mac — скачать бесплатно | Swift Nimble Exact Input System</title>
+  <meta name="description" content="Бесплатный тренажёр слепой печати на русском: показывает, каким пальцем нажимать каждую букву, находит ваши проблемные буквы, считает скорость в словах в минуту. Скачать для Windows и macOS.">
+  <meta name="keywords" content="тренажёр слепой печати, слепая печать, научиться печатать десятью пальцами, клавиатурный тренажёр, скачать бесплатно, Windows, Mac">
+  <link rel="canonical" href="https://sikpladkastkolatkov-blip.github.io/blindtype-desktop/">
+  <meta name="theme-color" content="#041217">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Тренажёр слепой печати: руки подсказывают, каким пальцем нажимать">
+  <meta property="og:description" content="Бесплатно для Windows и Mac. Находит проблемные буквы, считает слова в минуту, ставит цель на день.">
+  <meta property="og:url" content="https://sikpladkastkolatkov-blip.github.io/blindtype-desktop/">
+  <meta property="og:image" content="https://sikpladkastkolatkov-blip.github.io/blindtype-desktop/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Swift Nimble Exact Input System",
+    "alternateName": "Тренажёр слепой печати",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Windows 10, Windows 11, macOS",
+    "inLanguage": "ru",
+    "description": "Бесплатный тренажёр слепой печати на русском языке с подсказкой пальцев, статистикой по буквам, целью на день и достижениями.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
+    "downloadUrl": "https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/tag/latest",
+    "url": "https://sikpladkastkolatkov-blip.github.io/blindtype-desktop/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Тренажёр слепой печати действительно бесплатный?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Приложение бесплатное, без регистрации, рекламы и подписок."}},
+      {"@type": "Question", "name": "Нужен ли интернет для работы тренажёра?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. После установки тренажёр работает без интернета, а статистика хранится на вашем компьютере."}},
+      {"@type": "Question", "name": "Почему Windows или macOS предупреждает при первом запуске?", "acceptedAnswer": {"@type": "Answer", "text": "Приложение пока не подписано платным сертификатом разработчика. В Windows нажмите «Подробнее» и «Выполнить в любом случае». На Mac откройте приложение правой кнопкой и выберите «Открыть»."}},
+      {"@type": "Question", "name": "Какой файл скачать для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Для Mac с чипом Apple (M1 и новее) скачайте версию Apple Silicon, для старых Mac с процессором Intel — версию Intel."}},
+      {"@type": "Question", "name": "За сколько можно научиться слепой печати?", "acceptedAnswer": {"@type": "Answer", "text": "У большинства людей хватает нескольких недель ежедневных занятий по 15–20 минут, чтобы перестать смотреть на клавиатуру."}}
+    ]
+  }
+  </script>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand"><img class="brand-logo" src="build/icon.png" alt=""><span class="brand-name">Swift Nimble Exact Input System</span></div>
-    <nav class="tabs" aria-label="Разделы">
-      <button class="tab active" data-view="train"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><span class="tab-label">Тренировка</span></button>
-      <button class="tab" data-view="stats"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="tab-label">Статистика</span></button>
-      <button class="tab" data-view="achievements"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span class="tab-label">Достижения</span></button>
-      <button class="tab" data-view="settings"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span><span class="tab-label">Настройки</span></button>
+  <a class="skip" href="#main">К содержанию</a>
+
+  <header class="nav" id="nav">
+    <a class="logo" href="#top" aria-label="Swift Nimble Exact Input System — наверх">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#d9f5f9"/><path d="M21.5 11.2c-.9-1.6-2.700-2.400-5.100-2.400-2.900 0-4.800 1.400-4.800 3.500 0 2.300 1.900 3 4.800 3.600 2.700.6 5.600 1.300 5.600 4.500 0 2.800-2.400 4.600-5.800 4.600-3 0-5.300-1.200-6.400-3.600" fill="none" stroke="#041217" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>SNEIS</span>
+    </a>
+    <nav class="nav-links" aria-label="Разделы сайта">
+      <a href="#vozmozhnosti">Возможности</a>
+      <a href="#poprobuj">Попробовать</a>
+      <a href="#nachat">Как учиться</a>
+      <a href="#faq">Вопросы</a>
     </nav>
-    <div class="streak" id="streakBadge" title="Серия дней подряд, в которые выполнена цель"><span class="streak-flame"><svg class="flame-svg" viewBox="0 0 64 64"><path class="fl-out" d="M32 4c2 10 12 14 16 26 4 12-3 28-16 28S12 44 16 32c2-6 6-8 8-14 4 4 4 8 6 8 2-6 0-14 2-22z"/><path class="fl-in" d="M32 30c1 6 8 8 8 15 0 6-4 10-8 10s-8-4-8-10c0-4 3-6 4-10 2 2 3 3 4 5z"/></svg></span><span class="streak-text"><strong id="streakNum">0</strong><small id="streakSub">дней подряд</small></span></div>
-  </aside>
-  <header class="titlebar">
-    <div class="window-actions">
-      <button class="window-btn" id="minimizeBtn" aria-label="Свернуть">&#8212;</button>
-      <button class="window-btn" id="maximizeBtn" aria-label="Развернуть">&#9633;</button>
-      <button class="window-btn close-btn" id="closeBtn" aria-label="Закрыть">&#215;</button>
-    </div>
+    <a class="btn btn-small" href="#skachat" data-cta-nav>Скачать</a>
   </header>
 
-  <div class="app-shell">
-    <main class="main-content">
-
-      <!-- ТРЕНИРОВКА -->
-      <section id="view-train" class="view">
-        <div class="topline">
-          <div>
-            <p class="eyebrow">ПЕЧАТАЙ, НЕ СМОТРЯ НА КЛАВИАТУРУ</p>
-            <h1>Тренировка слепой печати</h1>
-            <p class="subtitle">Просто начни печатать — таймер запустится сам.</p>
-          </div>
-          <div class="top-actions">
-            <label class="field-inline"><span>Режим</span>
-              <select id="modeSelect" aria-label="Режим упражнения">
-                <option value="normal">Обычный текст</option>
-                <option value="weak">Проблемные буквы</option>
-                <option value="sentences">Предложения</option>
-              </select>
-            </label>
-            <button id="restartBtn" class="secondary-btn">&#8635; <span>Начать заново</span></button>
+  <main id="main">
+    <!-- ШАПКА: рентгеновские руки печатают сами -->
+    <section class="hero" id="top">
+      <div class="wrap">
+        <h1 class="hero-title"><span class="line"><span>Печатай</span></span> <span class="line"><span>вслепую</span></span></h1>
+        <div class="hero-row">
+          <p class="lead">Бесплатный тренажёр для Windows и Mac. Рентгеновские руки показывают, каким пальцем нажимать каждую букву, а приложение само находит буквы, в которых вы ошибаетесь.</p>
+          <div class="hero-cta">
+            <a class="btn" id="heroCta" href="#skachat">Скачать бесплатно</a>
+            <p class="micro" id="heroNote">Windows 10 и 11, macOS. Без регистрации, без рекламы, работает без интернета.</p>
           </div>
         </div>
 
-        <section class="stats" aria-label="Статистика тренировки">
-          <article class="stat-card"><span class="stat-label">СКОРОСТЬ</span><strong id="speedStat">0</strong><small id="speedSub">слов в минуту</small></article>
-          <article class="stat-card"><span class="stat-label">ТОЧНОСТЬ</span><strong id="accuracyStat">100%</strong><small>точность набора</small></article>
-          <article class="stat-card"><span class="stat-label">ОШИБКИ</span><strong id="errorsStat">0</strong><small>неверных нажатий</small></article>
-          <article class="stat-card"><span class="stat-label">ВРЕМЯ</span><strong id="timeStat">00:00</strong><small>время тренировки</small></article>
-          <article class="stat-card goal-card">
-            <span class="stat-label">ЦЕЛЬ НА ДЕНЬ</span>
-            <strong id="goalStat">0</strong><small id="goalOf">/ 25 упр.</small>
-            <div class="goal-track"><div id="goalBar"></div></div>
-          </article>
-        </section>
-
-        <section class="practice-card" id="practiceCard">
-          <div class="practice-heading">
-            <div><span class="section-kicker">УПРАЖНЕНИЕ</span><h2 id="modeTitle">Случайный текст</h2></div>
-            <div class="progress-label"><span id="progressText">0%</span><div class="progress-track"><div id="progressBar"></div></div></div>
+        <div class="stage-wrap">
+          <div class="stage-live">
+            <div class="keyboard-stage">
+              <div class="stage-caption" aria-live="off"><span class="typed" id="stageText"></span><i class="caret"></i><span class="stage-hint">Нажмите любую клавишу: руки повторят</span></div>
+              <svg id="hands" class="hands-art hands-live" role="img" aria-label="Рентгеновский снимок двух кистей над клавиатурой: нужный палец тянется к клавише"></svg>
+              <div id="keyboard" class="keyboard"></div>
+              <span class="marker marker-l" aria-hidden="true">Л</span><span class="marker marker-r" aria-hidden="true">П</span>
+            </div>
           </div>
-          <div id="promptText" class="prompt-text" aria-label="Текст для набора"></div>
-          <div class="practice-footer"><span id="hintText">Нажми любую клавишу, чтобы начать</span><span class="key-hint">ESC — начать заново</span></div>
-          <div class="weak-strip" id="weakStrip"></div>
-        </section>
+          <img class="stage-static" src="img/keyboard.webp" width="1400" height="575" alt="Виртуальная клавиатура с рентгеновскими руками: подсвечена клавиша и палец, которым её нажимать">
+        </div>
+      </div>
+    </section>
 
-        <section class="keyboard-section" id="keyboardSection">
-          <div class="keyboard-heading"><div><span class="section-kicker">ВИРТУАЛЬНАЯ КЛАВИАТУРА</span><span class="keyboard-note">Русская раскладка · ЙЦУКЕН</span></div><span class="finger-legend"><i></i> <span id="fingerName">Подсказка следующей клавиши</span></span></div>
-          <div class="keyboard-stage">
-            <svg id="hands" class="hands-art hands-live" role="img" aria-label="Руки: подсвечивается палец, которым нужно нажать следующую клавишу"></svg>
-            <div id="keyboard" class="keyboard" aria-label="Виртуальная русская клавиатура"></div>
+    <!-- ВОЗМОЖНОСТИ -->
+    <section class="features" id="vozmozhnosti">
+      <div class="wrap">
+        <h2 class="section-title">Что внутри</h2>
+
+        <article class="feature">
+          <div class="feature-text">
+            <h3>Приложение знает, где вы ошибаетесь</h3>
+            <p>Каждое нажатие записывается по буквам. Те, где вы промахиваетесь чаще всего, получают красную точку на клавиатуре и попадают в список «Проблемные буквы» с процентом ошибок.</p>
+            <p>Одна кнопка запускает упражнение из слов, в которых эти буквы встречаются особенно часто. Через пару занятий список слабых мест начинает сокращаться.</p>
           </div>
-          <p class="keyboard-tip">Пальцы лежат на среднем ряду: <b>Ф Ы В А</b> и <b>О Л Д Ж</b>. Красная точка на клавише — проблемная буква.</p>
-        </section>
-      </section>
+          <figure class="shot"><img loading="lazy" src="img/app-stats.webp" width="1600" height="1000" alt="Окно «Статистика»: проблемные буквы с процентом ошибок, рекорд в словах в минуту и график упражнений за неделю"></figure>
+        </article>
 
-      <!-- СТАТИСТИКА -->
-      <section id="view-stats" class="view hidden">
-        <div class="topline"><div><p class="eyebrow">ПРОГРЕСС</p><h1>Статистика</h1><p class="subtitle">Здесь видно, в каких буквах ты ошибаешься чаще всего.</p></div>
-          <div class="top-actions"><button id="trainWeakBtn" class="primary-btn inline">Тренировать проблемные буквы</button></div></div>
-        <section class="stats totals" id="totalsGrid"></section>
-        <div class="two-col">
-          <section class="panel"><h2>Проблемные буквы</h2><div id="weakList"></div></section>
-          <section class="panel"><h2>Последние 7 дней <small class="muted-text">· упражнения</small></h2><div id="weekChart" class="week-chart"></div></section>
+        <article class="feature feature-flip">
+          <div class="feature-text">
+            <h3>Слова, ваши слабые буквы или целые предложения</h3>
+            <p>В первом режиме попадаются случайные слова. Во втором тренируются только проблемные буквы. В третьем настоящие предложения: пословицы, фразы и короткие истории с заглавными буквами, запятыми и точками.</p>
+            <p>Печатать можно сразу: никакого поля ввода, кликов и кнопки «Старт». Таймер включается с первой клавиши. Скорость показывается и в символах, и в словах в минуту.</p>
+          </div>
+          <figure class="shot"><img loading="lazy" src="img/app-train.webp" width="1600" height="1000" alt="Окно тренировки: предложение для набора, верные буквы зелёные, ошибки красные, статистика скорости и точности"></figure>
+        </article>
+
+        <article class="feature">
+          <div class="feature-text">
+            <h3>Цель на день и 50 достижений</h3>
+            <p>Выберите, сколько упражнений вы готовы проходить в день: от 25 и дальше, число вводится вручную. Серия дней подряд сохраняется, а график недели показывает, в какие дни цель выполнена.</p>
+            <p>Достижения разные и все выполнимые: ранняя пташка, снайпер с точностью 98%, освоенные буквы, все 32 буквы алфавита, 30 дней без пропусков. У каждого видно, сколько осталось.</p>
+          </div>
+          <figure class="shot"><img loading="lazy" src="img/app-ach.webp" width="1600" height="1000" alt="Окно «Достижения»: карточки достижений с полосками прогресса, сгруппированные по категориям"></figure>
+        </article>
+
+        <article class="feature feature-flip">
+          <div class="feature-text">
+            <h3>Настраивается под вас</h3>
+            <p>Тёмная и светлая темы, размер текста упражнения, масштаб интерфейса, полный экран, звук нажатий и ошибок. Можно скрыть руки или всю виртуальную клавиатуру, когда подсказки уже не нужны.</p>
+            <p>Статистика хранится на вашем компьютере. Регистрации нет, и после установки интернет не нужен.</p>
+          </div>
+          <figure class="shot"><img loading="lazy" src="img/app-settings.webp" width="1600" height="1000" alt="Окно «Настройки»: тема, размер текста, масштаб, цель на день, звук"></figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- ПОПРОБУЙ -->
+    <section class="try" id="poprobuj">
+      <div class="wrap try-grid">
+        <div>
+          <h2 class="section-title">Попробуйте прямо здесь</h2>
+          <p class="lead narrow">Нажмите на панель и печатайте фразу. Заглавные буквы можно набирать без Shift. Так же работает и приложение, только там рядом ещё руки, статистика и цели.</p>
+          <p class="micro">Esc — начать фразу заново.</p>
         </div>
-      </section>
-
-      <!-- ДОСТИЖЕНИЯ -->
-      <section id="view-achievements" class="view hidden">
-        <div class="topline"><div><p class="eyebrow">НАГРАДЫ</p><h1>Достижения</h1><p class="subtitle" id="achSummary"></p></div></div>
-        <section class="ach-groups" id="achGrid"></section>
-      </section>
-
-      <!-- НАСТРОЙКИ -->
-      <section id="view-settings" class="view hidden">
-        <div class="topline"><div><p class="eyebrow">ПАРАМЕТРЫ</p><h1>Настройки</h1><p class="subtitle">Всё сохраняется автоматически.</p></div></div>
-        <div class="settings-grid">
-          <section class="panel">
-            <h2>Экран</h2>
-            <label class="row"><span>Тема</span><select data-setting="theme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
-            <label class="row"><span>Размер текста упражнения <b id="fontSizeVal"></b></span><input type="range" min="18" max="42" step="1" data-setting="fontSize"></label>
-            <label class="row"><span>Масштаб интерфейса</span>
-              <select data-setting="uiScale"><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
-            <div class="row"><span>Полный экран <small>(клавиша F11)</small></span><button class="secondary-btn" id="fullscreenBtn">Переключить</button></div>
-            <label class="row"><span>Окно поверх остальных</span><input type="checkbox" data-setting="alwaysOnTop"></label>
-          </section>
-          <section class="panel">
-            <h2>Тренировка</h2>
-            <label class="row"><span>Цель на день, упражнений <small>(от 25 до 500)</small></span><input type="number" class="num" min="25" max="500" step="1" data-setting="dailyExercises"></label>
-            <label class="row"><span>Слов в упражнении</span>
-              <select data-setting="words"><option value="12">12</option><option value="24">24</option><option value="36">36</option><option value="60">60</option></select></label>
-            <label class="row"><span>Показывать виртуальную клавиатуру</span><input type="checkbox" data-setting="showKeyboard"></label>
-            <label class="row"><span>Показывать руки</span><input type="checkbox" data-setting="showHands"></label>
-          </section>
-          <section class="panel">
-            <h2>Звук</h2>
-            <label class="row"><span>Звук нажатий</span><input type="checkbox" data-setting="soundKey"></label>
-            <label class="row"><span>Звук ошибки</span><input type="checkbox" data-setting="soundErr"></label>
-          </section>
-          <section class="panel">
-            <h2>Данные</h2>
-            <div class="row"><span>Удалить статистику, достижения и прогресс дня</span><button class="danger-btn" id="resetBtn">Сбросить прогресс</button></div>
-          </section>
+        <div class="trainer" id="trainer" data-capture tabindex="0" role="application" aria-label="Мини-тренажёр: нажмите и печатайте показанную фразу">
+          <div class="trainer-text" id="trainerText" aria-hidden="true"></div>
+          <div class="trainer-stats"><span><b id="tWpm">0</b> слов/мин</span><span><b id="tAcc">100%</b> точность</span><span id="tHint">Нажмите сюда и начните печатать</span></div>
         </div>
-      </section>
+      </div>
+    </section>
 
-    </main>
-    <footer class="app-footer"><span>SWIFT NIMBLE EXACT INPUT SYSTEM <span class="footer-dot">•</span> Тренируйся каждый день</span><span>Работает офлайн</span></footer>
-  </div>
+    <!-- КАК УЧИТЬСЯ -->
+    <section class="guide" id="nachat">
+      <div class="wrap guide-grid">
+        <div>
+          <h2 class="section-title">Как научиться слепой печати</h2>
+          <ol class="steps">
+            <li><b>Поставьте пальцы на средний ряд.</b> Левая рука на Ф, Ы, В, А, правая на О, Л, Д, Ж. На А и О обычно есть выступы: по ним указательные пальцы находят «домашнее» положение.</li>
+            <li><b>Не смотрите на клавиатуру.</b> Сначала это непривычно и медленно. Именно поэтому пальцы запоминают расположение клавиш.</li>
+            <li><b>Каждый палец отвечает за свои клавиши.</b> На схеме справа клавиши окрашены по пальцам: после нажатия палец возвращается на средний ряд.</li>
+            <li><b>Сначала точность, потом скорость.</b> Лучше печатать медленно и без ошибок, чем быстро и с исправлениями: скорость придёт сама.</li>
+            <li><b>Занимайтесь каждый день по 15–20 минут.</b> Короткие регулярные занятия работают лучше, чем один длинный подход в неделю.</li>
+          </ol>
+        </div>
+        <div class="zones" aria-label="Схема: какие клавиши нажимает каждый палец">
+          <div class="zoneboard" id="zoneBoard" role="img" aria-label="Клавиатура, раскрашенная по пальцам"></div>
+          <ul class="legend">
+            <li><i style="--c:#c79bff"></i>Мизинцы</li><li><i style="--c:#6fb7ff"></i>Безымянные</li><li><i style="--c:#6df0b2"></i>Средние</li><li><i style="--c:#f2c35a"></i>Указательные</li><li><i style="--c:#f08a7a"></i>Большой палец: пробел</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-  <div id="toasts" class="toasts" aria-live="polite"></div>
+    <!-- СКАЧАТЬ: негатив -->
+    <section class="download" id="skachat">
+      <div class="wrap">
+        <h2 class="section-title">Скачать бесплатно</h2>
+        <p class="lead narrow">Выберите версию для своего компьютера. Установка занимает минуту.</p>
+        <ul class="dl-list" id="dlList">
+          <li class="dl" data-os="win">
+            <div class="dl-name"><h3>Windows</h3><p>Windows 10 и 11, 64 бита</p></div>
+            <span class="dl-size">≈79 МБ</span>
+            <a class="btn btn-dark" href="https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/download/latest/Swift-Nimble-Exact-Input-System-Setup-1.0.0.exe" rel="noopener">Скачать .exe</a>
+          </li>
+          <li class="dl" data-os="mac">
+            <div class="dl-name"><h3>Mac с чипом Apple</h3><p>M1, M2, M3, M4 и новее</p></div>
+            <span class="dl-size">≈93 МБ</span>
+            <a class="btn btn-dark" href="https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/download/latest/Swift-Nimble-Exact-Input-System-1.0.0-mac-arm64.dmg" rel="noopener">Скачать .dmg</a>
+          </li>
+          <li class="dl" data-os="mac-intel">
+            <div class="dl-name"><h3>Mac с процессором Intel</h3><p>Более старые Mac, до 2020 года</p></div>
+            <span class="dl-size">≈100 МБ</span>
+            <a class="btn btn-dark" href="https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/download/latest/Swift-Nimble-Exact-Input-System-1.0.0-mac-x64.dmg" rel="noopener">Скачать .dmg</a>
+          </li>
+        </ul>
 
-  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
-    <div class="result-panel">
-      <div class="result-icon">&#10003;</div><p class="eyebrow">ТРЕНИРОВКА ЗАВЕРШЕНА</p><h2 id="resultTitle">Отличная работа!</h2><p class="result-subtitle" id="resultSub">Вот твой результат:</p>
-      <div class="result-grid"><div><strong id="finalSpeed">0</strong><span>слов/мин</span></div><div><strong id="finalAccuracy">100%</strong><span>точность</span></div><div><strong id="finalTime">00:00</strong><span>время</span></div><div><strong id="finalErrors">0</strong><span>ошибки</span></div></div>
-      <div id="resultExtra" class="result-extra"></div>
-      <button id="againBtn" class="primary-btn">Ещё раз (Enter)</button>
+        <div class="notes">
+          <details>
+            <summary>Windows пишет «Система Windows защитила ваш компьютер»</summary>
+            <p>Приложение пока не подписано платным сертификатом разработчика, поэтому Windows осторожничает. Нажмите «Подробнее», затем «Выполнить в любом случае». Исходный код открыт, его можно проверить.</p>
+          </details>
+          <details>
+            <summary>Mac не открывает приложение</summary>
+            <p>Откройте файл .dmg и перетащите приложение в «Программы». При первом запуске нажмите на него правой кнопкой и выберите «Открыть». На macOS 15 и новее: «Системные настройки» → «Конфиденциальность и безопасность» → «Всё равно открыть».</p>
+            <p>Если пишет, что приложение «повреждено», выполните в Терминале: <code>xattr -cr "/Applications/Swift Nimble Exact Input System.app"</code></p>
+          </details>
+          <details>
+            <summary>Какой у меня Mac</summary>
+            <p>Нажмите значок Apple в левом верхнем углу экрана и выберите «Об этом Mac». Если написано «Чип Apple M…», скачайте версию для чипа Apple. Если «Процессор Intel», версию для Intel.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВОПРОСЫ -->
+    <section class="faq" id="faq">
+      <div class="wrap faq-grid">
+        <h2 class="section-title">Частые вопросы</h2>
+        <div class="faq-list">
+          <details><summary>Это действительно бесплатно?</summary><p>Да. Приложение бесплатное: без регистрации, рекламы, подписок и встроенных покупок.</p></details>
+          <details><summary>Нужен ли интернет?</summary><p>Только чтобы скачать. После установки всё работает без интернета, а статистика и достижения хранятся на вашем компьютере.</p></details>
+          <details><summary>Какая раскладка нужна?</summary><p>Русская ЙЦУКЕН. Если случайно включена английская, приложение определяет букву по положению клавиши, поэтому набор не сломается.</p></details>
+          <details><summary>За сколько можно научиться печатать вслепую?</summary><p>У большинства людей хватает нескольких недель ежедневных занятий по 15–20 минут, чтобы перестать смотреть на клавиатуру. Дальше скорость растёт по мере практики.</p></details>
+          <details><summary>Есть ли версия для Linux, телефона или браузера?</summary><p>Пока только Windows и macOS. Мини-тренажёр на этой странице даёт представление о том, как всё устроено.</p></details>
+          <details><summary>Где исходный код?</summary><p>В открытом репозитории на GitHub под лицензией MIT: <a href="https://github.com/sikpladkastkolatkov-blip/blindtype-desktop" rel="noopener">github.com/sikpladkastkolatkov-blip/blindtype-desktop</a>. Там же страница релизов со всеми версиями.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p><b>Swift Nimble Exact Input System</b><br>Бесплатный тренажёр слепой печати для Windows и macOS.</p>
+      <p><a href="https://github.com/sikpladkastkolatkov-blip/blindtype-desktop" rel="noopener">Исходный код</a> · <a href="https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/tag/latest" rel="noopener">Все версии</a> · Лицензия MIT</p>
     </div>
-  </div>
-  <div id="streakOverlay" class="streak-overlay hidden" role="dialog" aria-modal="true">
-    <div class="so-spark"></div>
-    <div class="so-flame"><svg class="flame-svg" viewBox="0 0 64 64"><path class="fl-out" d="M32 4c2 10 12 14 16 26 4 12-3 28-16 28S12 44 16 32c2-6 6-8 8-14 4 4 4 8 6 8 2-6 0-14 2-22z"/><path class="fl-in" d="M32 30c1 6 8 8 8 15 0 6-4 10-8 10s-8-4-8-10c0-4 3-6 4-10 2 2 3 3 4 5z"/></svg></div>
-    <div class="so-num" id="soNum">1</div>
-    <div class="so-label" id="soLabel">день в ударе</div>
-    <p class="so-sub" id="soSub">Цель на день выполнена. Так держать!</p>
-    <div class="so-week" id="soWeek"></div>
-    <button class="so-btn" id="soBtn">Продолжить</button>
-  </div>
-  <script src="renderer.js"></script>
+  </footer>
+
+  <script src="hands.js" defer></script>
+  <script src="site.js" defer></script>
 </body>
 </html>

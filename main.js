@@ -24,7 +24,7 @@ function createWindow() {
 
   // Окно сразу разворачивается, чтобы кнопки управления были в самом углу экрана.
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
-  win.loadFile("index.html");
+  win.loadFile(path.join(__dirname, "app", "index.html"));
 }
 
 app.whenReady().then(() => {
