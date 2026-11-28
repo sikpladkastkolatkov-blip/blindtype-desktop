@@ -39,14 +39,18 @@
           ]
         }
       ],
-      "artifactName": "Swift-Nimble-Exact-Input-System-Setup-${version}.${ext}"
+      "artifactName": "Swift-Nimble-Exact-Input-System-Setup-${version}.${ext}",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Swift Nimble Exact Input System"
+      "shortcutName": "Swift Nimble Exact Input System",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
     },
     "mac": {
       "target": [
@@ -62,7 +66,8 @@
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "Swift-Nimble-Exact-Input-System-${version}-mac-${arch}.${ext}"
+      "artifactName": "Swift-Nimble-Exact-Input-System-${version}-mac-${arch}.${ext}",
+      "icon": "build/icon.png"
     },
     "dmg": {
       "title": "Swift Nimble Exact Input System"
