@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sikpladkastkolatkov-blip.github.io/blindtype-desktop/sitemap.xml
+Sitemap: https://sneis.ru/sitemap.xml
