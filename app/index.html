@@ -16,7 +16,7 @@
       <button class="tab" data-view="achievements"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span class="tab-label">Достижения</span></button>
       <button class="tab" data-view="settings"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span><span class="tab-label">Настройки</span></button>
     </nav>
-    <div class="streak" id="streakBadge" title="Серия дней подряд, в которые выполнена цель"><span class="streak-flame"><svg class="flame-svg" viewBox="0 0 64 64"><path class="fl-out" d="M32 4c2 10 12 14 16 26 4 12-3 28-16 28S12 44 16 32c2-6 6-8 8-14 4 4 4 8 6 8 2-6 0-14 2-22z"/><path class="fl-in" d="M32 30c1 6 8 8 8 15 0 6-4 10-8 10s-8-4-8-10c0-4 3-6 4-10 2 2 3 3 4 5z"/></svg></span><span class="streak-text"><strong id="streakNum">0</strong><small id="streakSub">дней подряд</small></span></div>
+    <div class="streak" id="streakBadge" title="Серия дней подряд, в которые выполнена цель"><span class="streak-flame"><span class="flame" id="streakFlame"></span></span><span class="streak-text"><strong id="streakNum">0</strong><small id="streakSub">дней подряд</small></span></div>
   </aside>
   <header class="titlebar">
     <div class="window-actions">
@@ -125,6 +125,10 @@
             <label class="row"><span>Звук ошибки</span><input type="checkbox" data-setting="soundErr"></label>
           </section>
           <section class="panel">
+            <h2>Обновления</h2>
+            <div class="row"><span>Версия приложения <b id="appVersion">—</b><small id="updMsg"></small></span><button class="secondary-btn" id="checkUpdBtn">Проверить обновления</button></div>
+          </section>
+          <section class="panel">
             <h2>Данные</h2>
             <div class="row"><span>Удалить статистику, достижения и прогресс дня</span><button class="danger-btn" id="resetBtn">Сбросить прогресс</button></div>
           </section>
@@ -145,9 +149,20 @@
       <button id="againBtn" class="primary-btn">Ещё раз (Enter)</button>
     </div>
   </div>
+  <div id="updateOverlay" class="update-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="updTitle">
+    <div class="upd-card">
+      <div class="upd-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
+      <h2 id="updTitle">Вышла новая версия</h2>
+      <p class="upd-ver" id="updVer"></p>
+      <p class="upd-notes" id="updNotes"></p>
+      <div class="upd-bar hidden" id="updBar"><div id="updBarFill"></div></div>
+      <p class="upd-status" id="updStatus"></p>
+      <div class="upd-actions"><button class="primary-btn" id="updGo">Обновить</button><button class="secondary-btn" id="updLater">Позже</button></div>
+    </div>
+  </div>
   <div id="streakOverlay" class="streak-overlay hidden" role="dialog" aria-modal="true">
     <div class="so-spark"></div>
-    <div class="so-flame"><svg class="flame-svg" viewBox="0 0 64 64"><path class="fl-out" d="M32 4c2 10 12 14 16 26 4 12-3 28-16 28S12 44 16 32c2-6 6-8 8-14 4 4 4 8 6 8 2-6 0-14 2-22z"/><path class="fl-in" d="M32 30c1 6 8 8 8 15 0 6-4 10-8 10s-8-4-8-10c0-4 3-6 4-10 2 2 3 3 4 5z"/></svg></div>
+    <div class="so-flame"><span class="flame" id="soFlame"></span></div>
     <div class="so-num" id="soNum">1</div>
     <div class="so-label" id="soLabel">день в ударе</div>
     <p class="so-sub" id="soSub">Цель на день выполнена. Так держать!</p>

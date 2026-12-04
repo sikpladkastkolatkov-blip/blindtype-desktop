@@ -1,5 +1,8 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const path = require("node:path");
+const os = require("node:os");
+const { spawn } = require("node:child_process");
+const updater = require("./updater");
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -25,6 +28,51 @@ function createWindow() {
   // Окно сразу разворачивается, чтобы кнопки управления были в самом углу экрана.
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
   win.loadFile(path.join(__dirname, "app", "index.html"));
+  return win;
+}
+
+// ===== обновления =====
+let mainWin = null, lastFound = null, installing = false;
+const send = (channel, payload) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(channel, payload); };
+async function runCheck(silent) {
+  try {
+    const r = await updater.checkForUpdate(app.getVersion());
+    if (r.available) { lastFound = r; send("update:available", r); }
+    return r;
+  } catch (e) {
+    if (!silent) throw e;
+    return {available: false, error: String(e.message || e)};
+  }
+}
+function setupUpdates() {
+  ipcMain.handle("app:version", () => app.getVersion());
+  ipcMain.handle("update:check", async () => {
+    try { return await runCheck(false); } catch (e) { return {available: false, error: String(e.message || e)}; }
+  });
+  ipcMain.handle("update:install", async () => {
+    if (installing) return {ok: false, error: "Уже скачиваем"};
+    const name = updater.assetName(process.platform, process.arch);
+    if (!name) return {ok: false, error: "Эта система не поддерживается"};
+    const url = updater.BASE + name;
+    if (process.platform === "darwin") { await shell.openExternal(url); return {ok: true, manual: true}; }
+    installing = true;
+    try {
+      const dest = path.join(os.tmpdir(), "sneis-update-" + Date.now() + ".exe");
+      await updater.download(url, dest, (p) => send("update:progress", p));
+      send("update:progress", 100);
+      // тихая установка поверх старой версии и запуск новой
+      spawn(dest, ["/S", "--updated", "--force-run"], {detached: true, stdio: "ignore"}).unref();
+      setTimeout(() => app.quit(), 600);
+      return {ok: true};
+    } catch (e) {
+      installing = false;
+      return {ok: false, error: String(e.message || e)};
+    }
+  });
+  if (app.isPackaged) {
+    setTimeout(() => runCheck(true), 4000);
+    setInterval(() => runCheck(true), 30 * 60 * 1000);
+  }
 }
 
 app.whenReady().then(() => {
@@ -46,10 +94,11 @@ app.whenReady().then(() => {
     event.sender.setZoomFactor(f);
   });
 
-  createWindow();
+  setupUpdates();
+  mainWin = createWindow();
 
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) mainWin = createWindow();
   });
 });
 

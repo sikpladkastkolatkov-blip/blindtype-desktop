@@ -23,6 +23,7 @@
     },
     "files": [
       "main.js",
+      "updater.js",
       "preload.js",
       "package.json",
       "app/**/*",
@@ -37,7 +38,7 @@
           ]
         }
       ],
-      "artifactName": "Swift-Nimble-Exact-Input-System-Setup-${version}.${ext}",
+      "artifactName": "Swift-Nimble-Exact-Input-System-Setup.${ext}",
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -64,7 +65,7 @@
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "Swift-Nimble-Exact-Input-System-${version}-mac-${arch}.${ext}",
+      "artifactName": "Swift-Nimble-Exact-Input-System-mac-${arch}.${ext}",
       "icon": "build/icon.png"
     },
     "dmg": {

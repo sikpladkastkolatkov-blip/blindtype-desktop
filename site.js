@@ -3,8 +3,8 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const BASE = "https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/download/latest/";
   const FILES = {
-    win: BASE + "Swift-Nimble-Exact-Input-System-Setup-1.0.0.exe",
-    mac: BASE + "Swift-Nimble-Exact-Input-System-1.0.0-mac-arm64.dmg"
+    win: BASE + "Swift-Nimble-Exact-Input-System-Setup.exe",
+    mac: BASE + "Swift-Nimble-Exact-Input-System-mac-arm64.dmg"
   };
 
   /* Навигация: фон после прокрутки */

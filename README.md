@@ -4,7 +4,7 @@
 
 ## Скачать
 Готовые установщики лежат в разделе **Releases** репозитория (создаются автоматически при каждом изменении кода):
-- **Windows**: `Swift-Nimble-Exact-Input-System-Setup-<версия>.exe`
+- **Windows**: `Swift-Nimble-Exact-Input-System-Setup.exe`
 - **macOS (Apple Silicon M1–M4)**: `...-mac-arm64.dmg`
 - **macOS (Intel)**: `...-mac-x64.dmg`
 

@@ -196,9 +196,9 @@ function updateStats() {
 }
 const dailyGoal = () => Math.max(25, Math.min(500, Math.round(Number(settings.dailyExercises)) || 25));
 function updateGoal() {
-  const goal = dailyGoal(), done = dayRecord().ex;
+  const goal = todayGoal(), done = dayRecord().ex, dim = flameState().state === "dim";
   $("goalStat").textContent = done;
-  $("goalOf").textContent = done >= goal ? "цель выполнена ✓" : `/ ${goal} упр.`;
+  $("goalOf").textContent = done >= goal && !dim ? "цель выполнена ✓" : dim ? `/ ${goal} упр. · вернуть огонёк` : `/ ${goal} упр.`;
   $("goalBar").style.width = Math.min(100, done / goal * 100) + "%";
   $("goalBar").parentElement.classList.toggle("done", done >= goal);
 }
@@ -225,33 +225,80 @@ function beep(freq, dur, vol) {
 }
 
 // ===== Достижения =====
-function streakDays() {
-  let n = 0; const d = new Date();
-  if (!data.goalDays[d.toLocaleDateString("sv-SE")]) d.setDate(d.getDate() - 1);
-  while (data.goalDays[d.toLocaleDateString("sv-SE")]) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
+const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString("sv-SE"); };
+const isDone = k => !!(data.goalDays[k] || (data.restored && data.restored[k]));
+const chainEnding = off => { let n = 0; while (isDone(dayKey(off - n))) n++; return n; };
 const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k >= 2 && k <= 4 ? b : c; };
-function renderStreak() {
-  const n = streakDays(), done = !!data.goalDays[todayKey()];
-  $("streakNum").textContent = n;
-  $("streakSub").textContent = done ? plural(n, "день в ударе", "дня в ударе", "дней в ударе") : `сегодня ${Math.min(dayRecord().ex, dailyGoal())} / ${dailyGoal()} упр.`;
-  $("streakBadge").classList.toggle("lit", done);
+const daysWord = n => plural(n, "день", "дня", "дней");
+// Состояние огонька: lit — цель сегодня выполнена, alive — серия жива, цель ещё впереди,
+// dim — пропущен ровно один день (можно вернуть, выполнив две цели), out — серия прервалась.
+function flameState() {
+  if (isDone(dayKey(0))) return {state: "lit", n: chainEnding(0), prev: 0, last: dayKey(0)};
+  if (isDone(dayKey(-1))) return {state: "alive", n: chainEnding(-1), prev: 0, last: dayKey(-1)};
+  for (let i = 2; i <= 400; i++) if (isDone(dayKey(-i))) {
+    const prev = chainEnding(-i);
+    return i === 2 ? {state: "dim", n: prev, prev, last: dayKey(-i)} : {state: "out", n: 0, prev, last: dayKey(-i)};
+  }
+  return {state: "out", n: 0, prev: 0, last: ""};
 }
-function showStreakCelebration() {
-  const n = streakDays();
+const streakDays = () => flameState().n;
+const todayGoal = () => flameState().state === "dim" ? dailyGoal() * 2 : dailyGoal();
+
+// ===== Пламя: чем длиннее серия, тем оно больше, ярче и жарче =====
+const flameLevel = n => n >= 100 ? 6 : n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
+const FLAME_SVG = '<svg class="flame-svg" viewBox="0 0 64 64"><path class="fl-l" d="M12 47c-4-9 0-17 5-22 0 7 5 10 5 18 0 6-3 10-6 10s-3-3-4-6z"/><path class="fl-r" d="M52 47c4-9 0-17-5-22 0 7-5 10-5 18 0 6 3 10 6 10s3-3 4-6z"/><path class="fl-out" d="M32 4c2 10 12 14 16 26 4 12-3 28-16 28S12 44 16 32c2-6 6-8 8-14 4 4 4 8 6 8 2-6 0-14 2-22z"/><path class="fl-in" d="M32 30c1 6 8 8 8 15 0 6-4 10-8 10s-8-4-8-10c0-4 3-6 4-10 2 2 3 3 4 5z"/><path class="fl-core" d="M32 38c1 4 5 6 5 10 0 3-2 5-5 5s-5-2-5-5c0-3 2-5 3-7 1 1 2 1 2 2z"/></svg>';
+function paintFlame(el, n, mode) {
+  const lvl = mode === "lit" || mode === "pending" ? flameLevel(n) : 0;
+  el.className = `flame lv${lvl} ${mode}`;
+  if (!el.firstChild) el.innerHTML = FLAME_SVG + '<span class="fl-sparks"></span>';
+  const sp = el.querySelector(".fl-sparks"), count = mode === "lit" ? [0, 0, 2, 4, 7, 11, 16][lvl] : 0;
+  if (sp.dataset.count !== String(count)) {
+    sp.dataset.count = count;
+    sp.innerHTML = Array.from({length: count}, () => `<i style="--x:${(Math.random() * 60 - 30).toFixed(0)}%;--s:${(3 + Math.random() * 5).toFixed(1)}px;--d:${(1.2 + Math.random() * 1.6).toFixed(2)}s;--dl:${(Math.random() * 2).toFixed(2)}s"></i>`).join("");
+  }
+  el.style.setProperty("--spd", (1.8 - lvl * 0.2).toFixed(2) + "s");
+}
+function renderStreak() {
+  const st = flameState(), ex = dayRecord().ex, goal = todayGoal();
+  const mode = st.state === "lit" ? "lit" : st.state === "alive" ? "pending" : st.state;
+  paintFlame($("streakFlame"), st.n, mode);
+  $("streakNum").textContent = st.state === "dim" ? st.prev : st.n;
+  $("streakSub").textContent = st.state === "lit" ? plural(st.n, "день в ударе", "дня в ударе", "дней в ударе")
+    : st.state === "alive" ? `сегодня ${Math.min(ex, goal)} / ${goal} упр.`
+    : st.state === "dim" ? `притух · ${Math.min(ex, goal)} / ${goal} упр.` : `начни серию · ${Math.min(ex, goal)} / ${goal}`;
+  $("streakBadge").className = "streak " + mode;
+}
+// kind: lit | restored | dim | out
+function showStreakCelebration(kind = "lit") {
+  const st = flameState(), g = dailyGoal(), ov = $("streakOverlay");
+  const n = kind === "dim" || kind === "out" ? st.prev : st.n;
+  const lvl = kind === "lit" || kind === "restored" ? flameLevel(n) : 0;
+  ov.className = `streak-overlay so-${kind} so-lv${lvl}`;
   $("soNum").textContent = n;
-  $("soLabel").textContent = plural(n, "день в ударе", "дня в ударе", "дней в ударе");
-  $("soSub").textContent = n === 1 ? "Огонёк зажжён! Возвращайся завтра, чтобы не дать ему погаснуть." : "Цель на день выполнена. Приходи завтра и продолжай серию!";
+  const w = daysWord(n);
+  $("soLabel").textContent = kind === "dim" ? "Огонёк притух" : kind === "out" ? "Огонёк погас" : kind === "restored" ? "Огонёк вернулся!" : plural(n, "день в ударе", "дня в ударе", "дней в ударе");
+  $("soSub").textContent = kind === "dim" ? `Вчера цель не выполнена, но серия из ${n} ${plural(n, "дня", "дней", "дней")} ещё жива. Выполни сегодня две цели — ${g * 2} упражнений, и огонёк вернётся.`
+    : kind === "out" ? `Серия из ${n} ${w === "день" ? "дня" : "дней"} прервалась. Начни новую: выполни цель на день — ${g} упражнений.`
+    : kind === "restored" ? "Две цели за один день — серия продолжается. Не дай ему погаснуть снова!"
+    : n === 1 ? "Огонёк зажжён! Возвращайся завтра, чтобы не дать ему погаснуть." : "Цель на день выполнена. Приходи завтра и продолжай серию!";
+  $("soBtn").textContent = kind === "dim" ? "Вернуть огонёк" : kind === "out" ? "Начать заново" : "Продолжить";
+  paintFlame($("soFlame"), n, kind === "dim" ? "dim" : kind === "out" ? "out" : "lit");
   const days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({k: d.toLocaleDateString("sv-SE"), l: d.toLocaleDateString("ru-RU", {weekday: "short"})}); }
-  $("soWeek").innerHTML = days.map(d => `<span class="${data.goalDays[d.k] ? "on" : ""}"><i>${data.goalDays[d.k] ? "✓" : ""}</i>${d.l}</span>`).join("");
-  const sp = $("streakOverlay").querySelector(".so-spark");
-  sp.innerHTML = Array.from({length: 26}, (_, i) => `<i style="left:${Math.round(Math.random() * 100)}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(3 + Math.random() * 2.5).toFixed(2)}s;--s:${(6 + Math.random() * 10).toFixed(0)}px"></i>`).join("");
-  $("streakOverlay").classList.remove("hidden");
+  $("soWeek").innerHTML = days.map(d => `<span class="${isDone(d.k) ? "on" : ""}"><i>${isDone(d.k) ? "✓" : ""}</i>${d.l}</span>`).join("");
+  const sp = ov.querySelector(".so-spark"), pieces = kind === "lit" || kind === "restored" ? 26 + lvl * 8 : 0;
+  sp.innerHTML = Array.from({length: pieces}, () => `<i style="left:${Math.round(Math.random() * 100)}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;animation-duration:${(3 + Math.random() * 2.5).toFixed(2)}s;--s:${(6 + Math.random() * 10).toFixed(0)}px"></i>`).join("");
+  ov.classList.remove("hidden");
   $("soBtn").focus();
 }
 function closeStreak() { $("streakOverlay").classList.add("hidden"); if (!modal.classList.contains("hidden")) $("againBtn").focus(); }
+// при входе в приложение: сообщить, что огонёк потух (один раз)
+function checkFlameAlert() {
+  const st = flameState(), mark = st.state === "dim" ? dayKey(0) + ":dim" : st.state === "out" && st.prev > 0 ? st.last + ":out" : "";
+  if (!mark || data.alertSeen === mark) return;
+  data.alertSeen = mark; saveData();
+  showStreakCelebration(st.state);
+}
 function bestGoalStreak() {
   const keys = Object.keys(data.goalDays).sort();
   let best = 0, run = 0, prev = null;
@@ -391,10 +438,13 @@ function finish() {
   if (exMode === "weak") { t.weakEx++; if (m.accuracy >= 95) t.fixer++; }
   if (now.getHours() < 8) t.early = 1;
   if (now.getHours() >= 23 || now.getHours() < 5) t.owl = 1;
-  const rec = dayRecord(), goal = dailyGoal();
+  const goal = todayGoal(), wasDim = flameState().state === "dim", rec = dayRecord();
   rec.ex++; t.maxDayEx = Math.max(t.maxDayEx, rec.ex);
-  let celebrate = false;
-  if (rec.ex === goal) { data.goalDays[todayKey()] = true; celebrate = true; }
+  let celebrate = "";
+  if (rec.ex >= goal && !data.goalDays[todayKey()]) {
+    if (wasDim) { data.restored = data.restored || {}; data.restored[dayKey(-1)] = true; }
+    data.goalDays[todayKey()] = true; celebrate = wasDim ? "restored" : "lit";
+  }
   saveData(); unsaved = 0; updateGoal();
   const fresh = checkAchievements();
   $("finalSpeed").textContent = Math.round(m.speed / 5); $("finalAccuracy").textContent = m.accuracy + "%";
@@ -408,7 +458,7 @@ function finish() {
   modal.classList.remove("hidden");
   $("againBtn").focus();
   markWeakKeys(); renderWeakStrip(); renderStreak();
-  if (celebrate) showStreakCelebration();
+  if (celebrate) showStreakCelebration(celebrate);
 }
 function restart() {
   clearInterval(timerId);
@@ -711,3 +761,47 @@ applySettings();
 layoutHands();
 restart();
 requestAnimationFrame(handsFrame);
+checkFlameAlert();
+
+
+// ===== Обновление приложения =====
+(function () {
+  const d = window.desktop;
+  if (!d || !d.checkUpdate) { const b = $("checkUpdBtn"); if (b) b.closest(".panel").style.display = "none"; return; }
+  const ov = $("updateOverlay"), mac = d.platform === "darwin";
+  let found = null, busy = false;
+  d.getVersion().then(v => { $("appVersion").textContent = "v" + v; }).catch(() => {});
+  function show(info) {
+    if (busy && !ov.classList.contains("hidden")) return;
+    found = info;
+    $("updVer").textContent = `Сейчас у тебя ${info.current || ""} → новая версия ${info.version}`;
+    $("updNotes").textContent = info.notes || "";
+    $("updNotes").style.display = info.notes ? "" : "none";
+    $("updStatus").textContent = mac ? "Откроется загрузка: скачай файл и перетащи приложение в «Программы» поверх старого." : "Приложение скачает обновление, само установится и перезапустится.";
+    $("updGo").textContent = mac ? "Скачать обновление" : "Обновить";
+    $("updGo").disabled = false; $("updLater").disabled = false; $("updBar").classList.add("hidden");
+    ov.classList.remove("hidden"); $("updGo").focus();
+  }
+  d.onUpdateAvailable(info => { if (!found || found.version !== info.version) show(info); });
+  d.onUpdateProgress(p => { $("updBarFill").style.width = p + "%"; $("updStatus").textContent = p < 100 ? `Скачиваю… ${p}%` : "Устанавливаю, приложение перезапустится…"; });
+  $("updLater").addEventListener("click", () => ov.classList.add("hidden"));
+  $("updGo").addEventListener("click", async () => {
+    if (busy) return; busy = true;
+    $("updGo").disabled = true; $("updLater").disabled = !mac;
+    if (!mac) { $("updBar").classList.remove("hidden"); $("updBarFill").style.width = "0%"; $("updStatus").textContent = "Скачиваю…"; }
+    const r = await d.installUpdate();
+    if (!r.ok) { busy = false; $("updGo").disabled = false; $("updLater").disabled = false; $("updStatus").textContent = "Не получилось обновить: " + (r.error || "ошибка") + ". Попробуй ещё раз."; $("updBar").classList.add("hidden"); }
+    else if (r.manual) { busy = false; $("updGo").disabled = false; $("updStatus").textContent = "Загрузка открыта в браузере."; }
+  });
+  $("checkUpdBtn").addEventListener("click", async () => {
+    const msg = $("updMsg"); msg.textContent = "Проверяю…"; $("checkUpdBtn").disabled = true;
+    const r = await d.checkUpdate();
+    $("checkUpdBtn").disabled = false;
+    if (r.error) msg.textContent = "Не удалось проверить: нет связи с сервером.";
+    else if (r.available) { msg.textContent = "Есть новая версия " + r.version; show(r); }
+    else msg.textContent = "Установлена последняя версия.";
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!ov.classList.contains("hidden") && e.key === "Escape" && !busy) { ov.classList.add("hidden"); e.stopPropagation(); }
+  }, true);
+})();

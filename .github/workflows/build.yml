@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version --allow-same-version
       - run: npx electron-builder --win nsis --publish never
       - uses: actions/upload-artifact@v4
         with:
@@ -28,6 +29,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version --allow-same-version
       - run: npx electron-builder --mac dmg --arm64 --publish never
       - run: npx electron-builder --mac dmg --x64 --publish never
       - uses: actions/upload-artifact@v4
@@ -46,7 +48,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          MSG: ${{ github.event.head_commit.message }}
         run: |
+          NOTES=$(printf '%s' "$MSG" | head -n1)
+          jq -n --arg v "1.0.${{ github.run_number }}" --arg n "${NOTES:-Улучшения и исправления}" '{version:$v,notes:$n}' > out/latest.json
+          cat out/latest.json
           ls -la out
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest out/* --title "Swift Nimble Exact Input System" --notes "Windows: файл .exe. Mac: файл .dmg (Apple Silicon: arm64, Intel: x64)."
