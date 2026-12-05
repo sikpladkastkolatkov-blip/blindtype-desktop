@@ -274,3 +274,8 @@ body.mac .brand{padding-top:42px}
 .stat-streak .ss-row{display:flex;align-items:center;gap:6px;margin-top:2px}
 .stat-streak .ss-flame{display:block;width:52px;height:52px;flex:none}
 .stat-streak .ss-row strong{display:inline;margin:0;font-size:34px}
+
+.support{display:flex;align-items:center;gap:0;margin:auto 12px 6px;width:calc(var(--sbw) - 24px);padding:10px 12px 10px 3px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.support .tab-ico svg{stroke:#ff6b8b}
+.support:hover,.support:focus-visible{color:var(--text,#fff);background:#ff6b8b1f}
+.support+.streak{margin-top:0}

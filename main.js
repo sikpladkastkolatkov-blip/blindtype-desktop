@@ -27,6 +27,9 @@ function createWindow() {
 
   // Окно сразу разворачивается, чтобы кнопки управления были в самом углу экрана.
   win.once("ready-to-show", () => { win.maximize(); win.show(); });
+  // внешние ссылки (например, Boosty) открываем в браузере, а не внутри приложения
+  win.webContents.setWindowOpenHandler(({url}) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return {action: "deny"}; });
+  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file:")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
   win.loadFile(path.join(__dirname, "app", "index.html"));
   return win;
 }
