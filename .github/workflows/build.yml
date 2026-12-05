@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths-ignore: ['index.html', 'style.css', 'hands.js', 'site.js', 'img/**', 'robots.txt', 'sitemap.xml', 'favicon.*', 'apple-touch-icon.png', 'README.md']
+    paths-ignore: ['index.html', 'style.css', 'hands.js', 'site.js', 'img/**', 'robots.txt', 'sitemap.xml', 'CNAME', 'favicon*', 'apple-touch-icon.png', 'kak-nauchitsya-pechatat-vslepuyu/**', 'skorost-pechati/**', 'README.md']
 permissions:
   contents: write
 jobs:
