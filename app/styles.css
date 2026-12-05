@@ -270,3 +270,7 @@ body.mac .brand{padding-top:42px}
 .upd-actions{display:flex;gap:10px;margin-top:10px}
 .upd-actions .primary-btn{padding:13px 34px;font-size:16px}
 #updMsg{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+.stat-streak .ss-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.stat-streak .ss-flame{display:block;width:52px;height:52px;flex:none}
+.stat-streak .ss-row strong{display:inline;margin:0;font-size:34px}

@@ -32,7 +32,7 @@ const $ = (id) => document.getElementById(id);
 // ===== Хранилище (localStorage с защитой от ошибок) =====
 const DATA_KEY = "sneis-data-v1", SET_KEY = "sneis-settings-v1";
 const defaultData = () => ({chars: {}, totals: {exercises: 0, chars: 0, seconds: 0, bestSpeed: 0, perfect: 0, fixer: 0, sentences: 0, weakEx: 0, bestAcc: 0, perfectRun: 0, bestPerfectRun: 0, combo: 0, records: 0, maxDayEx: 0, early: 0, owl: 0}, days: {}, goalDays: {}, ach: {}});
-const defaultSettings = {theme: "dark", fontSize: 26, uiScale: 1, showKeyboard: true, showHands: true, alwaysOnTop: false, words: 24, dailyExercises: 25, soundKey: false, soundErr: false, mode: "normal"};
+const defaultSettings = {theme: "dark", fontSize: 26, uiScale: 1, showKeyboard: true, showHands: true, alwaysOnTop: false, words: 24, dailyExercises: 25, soundKey: false, soundType: "click", soundErr: false, mode: "normal"};
 function readStore(key, def) {
   try { const raw = localStorage.getItem(key); if (raw) return {...def, ...JSON.parse(raw)}; } catch (e) {}
   return {...def};
@@ -214,15 +214,38 @@ function updateModeTitle() {
 }
 
 // ===== Звук =====
-let audioCtx = null;
-function beep(freq, dur, vol) {
+let audioCtx = null, noiseBuf = null;
+const ctx_ = () => { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; };
+function beep(freq, dur, vol, type = "sine", slideTo) {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
-    o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    const c = ctx_(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur);
   } catch (e) {}
 }
+function noise(dur, vol, freq, q = 1, kind = "bandpass") {
+  try {
+    const c = ctx_(), t = c.currentTime;
+    if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = noiseBuf; f.type = kind; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t, Math.random() * 0.5, dur + 0.02);
+  } catch (e) {}
+}
+// Звуки нажатия клавиш: каждый собран из простых тонов и шума, внешних файлов нет
+const KEY_SOUNDS = {
+  click: ["Клик", () => beep(900, 0.04, 0.05)],
+  mech: ["Механическая клавиатура", () => { noise(0.05, 0.5, 2600, 1.2); beep(210, 0.06, 0.09, "square", 120); }],
+  typewriter: ["Печатная машинка", () => { noise(0.04, 0.6, 3800, 0.8); beep(140, 0.09, 0.14, "triangle", 70); noise(0.02, 0.2, 900, 2); }],
+  soft: ["Мягкое нажатие", () => { noise(0.07, 0.35, 700, 0.7, "lowpass"); beep(180, 0.07, 0.07, "sine", 110); }],
+  bubble: ["Пузырёк", () => beep(500 + Math.random() * 120, 0.09, 0.08, "sine", 1100)],
+  drop: ["Капля", () => beep(1500, 0.12, 0.06, "sine", 600)],
+  laser: ["Лазер", () => beep(1400, 0.08, 0.035, "sawtooth", 300)],
+  piano: ["Пианино", () => { const n = [262, 294, 330, 392, 440][Math.floor(Math.random() * 5)]; beep(n, 0.35, 0.08, "triangle"); beep(n * 2, 0.2, 0.025, "sine"); }]
+};
+function playKeySound() { (KEY_SOUNDS[settings.soundType] || KEY_SOUNDS.click)[1](); }
 
 // ===== Достижения =====
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString("sv-SE"); };
@@ -232,12 +255,19 @@ const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 &&
 const daysWord = n => plural(n, "день", "дня", "дней");
 // Состояние огонька: lit — цель сегодня выполнена, alive — серия жива, цель ещё впереди,
 // dim — пропущен ровно один день (можно вернуть, выполнив две цели), out — серия прервалась.
+// Вернуть огонёк можно не чаще раза в 7 дней. Сколько дней ждать до следующего возврата (0 — можно сейчас).
+function restoreWait() {
+  const last = data.lastRestore; if (!last) return 0;
+  const days = Math.round((new Date(dayKey(0) + "T00:00:00") - new Date(last + "T00:00:00")) / 86400000);
+  return Math.max(0, 7 - days);
+}
 function flameState() {
   if (isDone(dayKey(0))) return {state: "lit", n: chainEnding(0), prev: 0, last: dayKey(0)};
   if (isDone(dayKey(-1))) return {state: "alive", n: chainEnding(-1), prev: 0, last: dayKey(-1)};
   for (let i = 2; i <= 400; i++) if (isDone(dayKey(-i))) {
     const prev = chainEnding(-i);
-    return i === 2 ? {state: "dim", n: prev, prev, last: dayKey(-i)} : {state: "out", n: 0, prev, last: dayKey(-i)};
+    if (i === 2 && restoreWait() === 0) return {state: "dim", n: prev, prev, last: dayKey(-i)};
+    return {state: "out", n: 0, prev, last: dayKey(-i), locked: i === 2};
   }
   return {state: "out", n: 0, prev: 0, last: ""};
 }
@@ -277,7 +307,8 @@ function showStreakCelebration(kind = "lit") {
   $("soNum").textContent = n;
   const w = daysWord(n);
   $("soLabel").textContent = kind === "dim" ? "Огонёк притух" : kind === "out" ? "Огонёк погас" : kind === "restored" ? "Огонёк вернулся!" : plural(n, "день в ударе", "дня в ударе", "дней в ударе");
-  $("soSub").textContent = kind === "dim" ? `Вчера цель не выполнена, но серия из ${n} ${plural(n, "дня", "дней", "дней")} ещё жива. Выполни сегодня две цели — ${g * 2} упражнений, и огонёк вернётся.`
+  $("soSub").textContent = kind === "dim" ? `Вчера цель не выполнена, но серия из ${n} ${plural(n, "дня", "дней", "дней")} ещё жива. Выполни сегодня две цели — ${g * 2} упражнений, и огонёк вернётся. Вернуть огонёк можно раз в неделю.`
+    : kind === "out" && st.locked ? `Вчера цель не выполнена, а огонёк уже возвращали на этой неделе — вернуть можно раз в 7 дней (ещё ${restoreWait()} ${daysWord(restoreWait())}). Серия из ${n} ${plural(n, "дня", "дней", "дней")} прервалась. Начни новую: выполни цель на день — ${g} упражнений.`
     : kind === "out" ? `Серия из ${n} ${w === "день" ? "дня" : "дней"} прервалась. Начни новую: выполни цель на день — ${g} упражнений.`
     : kind === "restored" ? "Две цели за один день — серия продолжается. Не дай ему погаснуть снова!"
     : n === 1 ? "Огонёк зажжён! Возвращайся завтра, чтобы не дать ему погаснуть." : "Цель на день выполнена. Приходи завтра и продолжай серию!";
@@ -412,8 +443,11 @@ function renderStats() {
   for (const s of Object.values(data.chars)) { a += s.a; e += s.e; }
   const mins = Math.floor(t.seconds / 60);
   const cards = [["УПРАЖНЕНИЙ", t.exercises, "завершено"], ["СЛОВ", Math.floor(t.chars / 5).toLocaleString("ru-RU"), "напечатано верно"], ["ВРЕМЯ", mins >= 60 ? `${Math.floor(mins / 60)}ч ${mins % 60}м` : `${mins} мин`, "в тренировках"],
-    ["РЕКОРД", Math.round(t.bestSpeed / 5), "слов/мин"], ["ТОЧНОСТЬ", a ? Math.round((a - e) / a * 100) + "%" : "—", "за всё время"], ["СЕРИЯ", "🔥 " + streakDays(), "дней подряд с целью"]];
-  $("totalsGrid").innerHTML = cards.map(([l, v, s]) => `<article class="stat-card"><span class="stat-label">${l}</span><strong>${v}</strong><small>${s}</small></article>`).join("");
+    ["РЕКОРД", Math.round(t.bestSpeed / 5), "слов/мин"], ["ТОЧНОСТЬ", a ? Math.round((a - e) / a * 100) + "%" : "—", "за всё время"], ["СЕРИЯ", "", "дней подряд с целью"]];
+  $("totalsGrid").innerHTML = cards.map(([l, v, s]) => l === "СЕРИЯ"
+    ? `<article class="stat-card stat-streak"><span class="stat-label">${l}</span><div class="ss-row"><span class="ss-flame"><span class="flame" id="statFlame"></span></span><strong>${flameState().state === "dim" ? flameState().prev : streakDays()}</strong></div><small>${s}</small></article>`
+    : `<article class="stat-card"><span class="stat-label">${l}</span><strong>${v}</strong><small>${s}</small></article>`).join("");
+  { const st = flameState(); paintFlame($("statFlame"), st.n, st.state === "lit" ? "lit" : st.state === "alive" ? "lit" : st.state); }
   const rowsData = Object.entries(data.chars).filter(([ch, s]) => ch !== " " && s.a >= 3 && s.e > 0).map(([ch, s]) => ({ch, a: s.a, e: s.e, rate: s.e / s.a})).sort((x, y) => y.rate - x.rate).slice(0, 10);
   $("weakList").innerHTML = rowsData.length ? rowsData.map(r => `<div class="weak-row"><span class="weak-letter">${r.ch}</span><div class="weak-bar"><div style="width:${Math.min(100, Math.round(r.rate * 100) * 2)}%"></div></div><span class="weak-num">${Math.round(r.rate * 100)}% · ${r.e} из ${r.a}</span></div>`).join("")
     : '<p class="muted-text">Пока нет ошибок для анализа. Потренируйся, и здесь появятся буквы, которые стоит подтянуть.</p>';
@@ -442,7 +476,7 @@ function finish() {
   rec.ex++; t.maxDayEx = Math.max(t.maxDayEx, rec.ex);
   let celebrate = "";
   if (rec.ex >= goal && !data.goalDays[todayKey()]) {
-    if (wasDim) { data.restored = data.restored || {}; data.restored[dayKey(-1)] = true; }
+    if (wasDim) { data.restored = data.restored || {}; data.restored[dayKey(-1)] = true; data.lastRestore = dayKey(0); }
     data.goalDays[todayKey()] = true; celebrate = wasDim ? "restored" : "lit";
   }
   saveData(); unsaved = 0; updateGoal();
@@ -491,7 +525,7 @@ function handleTyping(e) {
   const st = data.chars[low] || (data.chars[low] = {a: 0, e: 0});
   st.a++; ks++;
   if (ok) { data.totals.chars++; dayRecord().chars++; } else { st.e++; ms++; }
-  if (settings.soundKey && ok) beep(900, 0.04, 0.05);
+  if (settings.soundKey && ok) playKeySound();
   if (settings.soundErr && !ok) beep(160, 0.12, 0.08);
   flashKey(keyForChar(ch), ok ? "pressed" : "error");
   if (ok) tapHands();
@@ -525,6 +559,7 @@ function applySettings() {
   requestAnimationFrame(layoutHands);
 }
 function bindSettings() {
+  $("soundType").innerHTML = Object.entries(KEY_SOUNDS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
   document.querySelectorAll("[data-setting]").forEach(el => {
     const key = el.dataset.setting;
     if (el.type === "checkbox") el.checked = !!settings[key]; else el.value = settings[key];
@@ -545,6 +580,7 @@ function bindSettings() {
       settings[key] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : (isNaN(Number(el.value)) ? el.value : Number(el.value));
       saveSettings(); applySettings();
       if (key === "words" && prev !== settings[key]) restart();
+      if (key === "soundType" || (key === "soundKey" && settings.soundKey)) playKeySound();
     });
   });
 }
