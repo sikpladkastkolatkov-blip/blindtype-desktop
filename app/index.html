@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co;">
   <title>Swift Nimble Exact Input System — тренажёр слепой печати</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,9 +13,11 @@
     <nav class="tabs" aria-label="Разделы">
       <button class="tab active" data-view="train"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><span class="tab-label">Тренировка</span></button>
       <button class="tab" data-view="stats"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="tab-label">Статистика</span></button>
+      <button class="tab" data-view="leaders"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7h4v7M10 20V6h4v14M15 20v-10h4v10"/></svg></span><span class="tab-label">Рейтинг</span></button>
       <button class="tab" data-view="achievements"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span class="tab-label">Достижения</span></button>
       <button class="tab" data-view="settings"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span><span class="tab-label">Настройки</span></button>
     </nav>
+    <button class="account" id="accountBtn" type="button"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7"/></svg></span><span class="tab-label" id="accountLabel">Войти</span></button>
     <a class="support" href="https://boosty.to/sneis" target="_blank" rel="noopener" title="Поддержать проект на Boosty"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.600 4.800 6.800 4.800c1.900 0 3.500 1 5.200 3 1.700-2 3.300-3 5.200-3 3.200 0 5.100 3.200 4 6.400-1.700 4.700-9.200 9.300-9.200 9.300z"/></svg></span><span class="tab-label">Поддержать проект</span></a>
     <div class="streak" id="streakBadge" title="Серия дней подряд, в которые выполнена цель"><span class="streak-flame"><span class="flame" id="streakFlame"></span></span><span class="streak-text"><strong id="streakNum">0</strong><small id="streakSub">дней подряд</small></span></div>
   </aside>
@@ -98,6 +100,26 @@
       </section>
 
       <!-- ДОСТИЖЕНИЯ -->
+      <!-- РЕЙТИНГ -->
+      <section id="view-leaders" class="view hidden">
+        <div class="topline">
+          <div>
+            <p class="eyebrow">РЕЙТИНГ</p>
+            <h1>Таблица лидеров</h1>
+            <p class="subtitle">Лучший результат каждого игрока в режиме «На время — 1 минута».</p>
+          </div>
+          <div class="top-actions">
+            <label class="field-inline"><span>Раскладка</span><select id="lbLayout"><option value="ru">Русская</option><option value="en">English</option></select></label>
+            <label class="field-inline"><span>Период</span><select id="lbPeriod"><option value="all">За всё время</option><option value="week">За неделю</option></select></label>
+            <button class="secondary-btn" id="lbRefresh" type="button">Обновить</button>
+          </div>
+        </div>
+        <section class="panel">
+          <div class="lb-head"><p class="muted-text" id="lbNote"></p><button class="primary-btn inline" id="lbPlay" type="button">Пройти забег на минуту</button></div>
+          <div class="lb-wrap"><table class="lb"><thead><tr><th>#</th><th>Игрок</th><th class="lb-num">Скорость, слов/мин</th><th class="lb-num">Точность</th><th>Дата</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+        </section>
+      </section>
+
       <section id="view-achievements" class="view hidden">
         <div class="topline"><div><p class="eyebrow">НАГРАДЫ</p><h1>Достижения</h1><p class="subtitle" id="achSummary"></p></div></div>
         <section class="ach-groups" id="achGrid"></section>
@@ -129,6 +151,10 @@
             <label class="row"><span>Звук нажатий</span><input type="checkbox" data-setting="soundKey"></label>
             <label class="row"><span>Тип звука нажатий</span><select data-setting="soundType" id="soundType"></select></label>
             <label class="row"><span>Звук ошибки</span><input type="checkbox" data-setting="soundErr"></label>
+          </section>
+          <section class="panel">
+            <h2>Аккаунт</h2>
+            <div class="row"><span><span id="settingsAccount">Не выполнен вход</span><small>Вход с другого устройства, синхронизация прогресса и таблица лидеров</small></span><button class="secondary-btn" id="settingsAccountBtn" type="button">Аккаунт</button></div>
           </section>
           <section class="panel">
             <h2>Обновления</h2>
@@ -175,6 +201,28 @@
     <div class="so-week" id="soWeek"></div>
     <button class="so-btn" id="soBtn">Продолжить</button>
   </div>
+  <div id="authOverlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-label="Аккаунт">
+    <div class="auth-card">
+      <button class="auth-x" id="authClose" type="button" aria-label="Закрыть">&#215;</button>
+      <form id="authOut" autocomplete="on">
+        <h2>Аккаунт SNEIS</h2>
+        <div class="auth-tabs"><button type="button" class="on" data-auth="login">Войти</button><button type="button" data-auth="register">Регистрация</button></div>
+        <p class="auth-hint" id="authHint"></p>
+        <label>Почта<input id="authEmail" type="email" autocomplete="email" spellcheck="false"></label>
+        <label id="authNickRow" class="hidden">Ник в таблице лидеров<input id="authNick" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
+        <label>Пароль<input id="authPass" type="password" autocomplete="current-password"></label>
+        <p class="auth-msg" id="authMsg" role="alert"></p>
+        <button class="primary-btn" id="authSubmit" type="submit">Войти</button>
+      </form>
+      <div id="authIn" class="hidden">
+        <h2 id="authWho"></h2>
+        <p class="auth-hint" id="authMail"></p>
+        <p class="auth-hint" id="authSync"></p>
+        <div class="auth-actions"><button class="secondary-btn" id="authSyncBtn" type="button">Синхронизировать сейчас</button><button class="danger-btn" id="authLogout" type="button">Выйти</button></div>
+      </div>
+    </div>
+  </div>
   <script src="renderer.js"></script>
+  <script src="online.js"></script>
 </body>
 </html>

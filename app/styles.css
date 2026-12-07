@@ -281,3 +281,32 @@ body.mac .brand{padding-top:42px}
 .support+.streak{margin-top:0}
 
 .prompt-text.timed{max-height:calc(var(--prompt-size,26px) * 5.6);overflow:hidden}
+
+/* аккаунт и рейтинг */
+.account{display:flex;align-items:center;gap:0;margin:auto 12px 2px;width:calc(var(--sbw) - 24px);padding:10px 12px 10px 3px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer;text-align:left}
+.account .tab-ico svg{stroke:#7fb4ff}
+.account:hover,.account:focus-visible{color:var(--text,#fff);background:#7fb4ff1f}
+.account+.support{margin-top:0}
+.auth-overlay{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#000b;padding:20px}
+.auth-overlay.hidden{display:none}
+.auth-card{position:relative;width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 26px 24px;box-shadow:0 30px 80px #000a}
+.auth-card h2{margin:0 0 14px;font-size:20px}
+.auth-x{position:absolute;right:10px;top:8px;border:0;background:transparent;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
+.auth-tabs{display:flex;gap:6px;background:var(--panel2);padding:4px;border-radius:11px;margin-bottom:12px}
+.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px;border-radius:8px;font-weight:650;cursor:pointer;font-size:13px}
+.auth-tabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px #0006}
+.auth-hint{color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 0 12px}
+.auth-card label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:11px}
+.auth-card label.hidden{display:none}
+.auth-card input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px}
+.auth-card input:focus{outline:2px solid #7fb4ff88;border-color:#7fb4ff}
+.auth-msg{min-height:18px;margin:2px 0 10px;color:#ff8a8a;font-size:12.5px}.auth-msg.ok{color:#7fe0b0}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}.lb-head .muted-text{margin:0}
+.lb-wrap{overflow-x:auto}
+.lb{width:100%;border-collapse:collapse;font-size:14px}
+.lb th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.lb td{padding:11px 12px;border-bottom:1px solid var(--line)}
+.lb .lb-num{text-align:right;font-variant-numeric:tabular-nums}.lb .lb-pos{width:44px;color:var(--muted)}
+.lb tr:nth-child(1) .lb-pos{color:#ffd45a;font-weight:800}.lb tr:nth-child(2) .lb-pos{color:#cfd6e4;font-weight:800}.lb tr:nth-child(3) .lb-pos{color:#d99a66;font-weight:800}
+.lb tr.me{background:#7fb4ff1a}

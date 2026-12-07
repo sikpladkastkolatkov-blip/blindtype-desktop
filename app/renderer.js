@@ -553,6 +553,7 @@ function finish() {
   modal.classList.remove("hidden");
   $("againBtn").focus();
   markWeakKeys(); renderWeakStrip(); renderStreak();
+  if (typeof Online !== "undefined") Online.afterExercise(exMode, m);
   if (celebrate) showStreakCelebration(celebrate);
 }
 function restart() {
@@ -610,6 +611,7 @@ function showView(name) {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
   if (name === "stats") renderStats();
   if (name === "achievements") renderAchievements();
+  if (name === "leaders" && typeof Online !== "undefined") Online.renderLeaders();
   if (name === "train") { applyKeyboardVisibility(); requestAnimationFrame(layoutHands); }
 }
 function applyKeyboardVisibility() {
