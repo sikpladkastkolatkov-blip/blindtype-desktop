@@ -720,7 +720,7 @@ function applyLayout() {
 const stage = document.querySelector(".keyboard-stage");
 const handsSvg = document.getElementById("hands");
 const SVGNS = "http://www.w3.org/2000/svg";
-const TH = 0.7, TIP_DY = 14, GAP = 5, REST_K = 0.7, MAX_K = 0.97, MIN_K = 0.34;
+const TH = 0.62, TIP_DY = 14, GAP = 5, REST_K = 0.7, MAX_K = 0.97, MIN_K = 0.34;
 const geo = {}, rest = {}, hand = {}, side = {l:{ox:0,oy:0}, r:{ox:0,oy:0}};
 let stageW = 0, stageH = 0, activeFinger = null, activeChar = null, tapUntil = 0, ready = false;
 
@@ -761,9 +761,9 @@ function buildHands() {
     const g = side[id[0]].layer;
     hand[id] = {
       x: 0, y: 0, ready: false,
-      medge: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 11}, side[id[0]].edges),
-      edge: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 4}, side[id[0]].edges),
-      mflesh: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 8}, side[id[0]].fills),
+      medge: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 8}, side[id[0]].edges),
+      edge: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 3}, side[id[0]].edges),
+      mflesh: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 5}, side[id[0]].fills),
       flesh: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH}, side[id[0]].fills),
       meta: makeBone(g), ph: [makeBone(g), makeBone(g), makeBone(g)].slice(0, f.thumb ? 2 : 3),
       pad: mk("circle", {r: f.fw * TH / 2 - 1.5}, g)
@@ -797,10 +797,10 @@ function layoutHands() {
     rest[th] = {tip: t, K0: {x: t.x + (c - t.x) * 0.2, y: t.y + d}, P0: {x: c + (s === "l" ? 30 : -30), y: side[s].by - 8}};
     const span = Math.abs(tips[ids[3]].x - tips[ids[0]].x);
     side[s].palm.setAttribute("cx", c); side[s].palm.setAttribute("cy", ky + 40);
-    side[s].palm.setAttribute("rx", span / 2 + 20); side[s].palm.setAttribute("ry", 50);
-    side[s].palmE.setAttribute("cx", c); side[s].palmE.setAttribute("cy", ky + 40); side[s].palmE.setAttribute("rx", span / 2 + 23); side[s].palmE.setAttribute("ry", 53);
-    side[s].wristE.setAttribute("x", c - 40); side[s].wristE.setAttribute("y", side[s].by); side[s].wristE.setAttribute("width", 80); side[s].wristE.setAttribute("height", 320);
-    side[s].wrist.setAttribute("x", c - 37); side[s].wrist.setAttribute("y", side[s].by); side[s].wrist.setAttribute("width", 74); side[s].wrist.setAttribute("height", 320);
+    side[s].palm.setAttribute("rx", span * 0.36 + 10); side[s].palm.setAttribute("ry", 40);
+    side[s].palmE.setAttribute("cx", c); side[s].palmE.setAttribute("cy", ky + 40); side[s].palmE.setAttribute("rx", span * 0.36 + 13); side[s].palmE.setAttribute("ry", 43);
+    side[s].wristE.setAttribute("x", c - 32); side[s].wristE.setAttribute("y", side[s].by); side[s].wristE.setAttribute("width", 64); side[s].wristE.setAttribute("height", 320);
+    side[s].wrist.setAttribute("x", c - 29); side[s].wrist.setAttribute("y", side[s].by); side[s].wrist.setAttribute("width", 58); side[s].wrist.setAttribute("height", 320);
     side[s].carpals.forEach(e => { e.setAttribute("transform", `translate(${c} ${side[s].by})`); });
     side[s].forearm.forEach(e => { e.setAttribute("transform", `translate(${c} ${side[s].by})`); });
   }
