@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths-ignore: ['index.html', 'style.css', 'hands.js', 'site.js', 'img/**', 'robots.txt', 'sitemap.xml', 'CNAME', 'favicon*', 'apple-touch-icon.png', 'kak-nauchitsya-pechatat-vslepuyu/**', 'skorost-pechati/**', 'README.md']
+    paths-ignore: ['index.html', 'style.css', 'hands.js', 'site.js', 'img/**', 'robots.txt', 'sitemap.xml', 'CNAME', 'favicon*', 'apple-touch-icon.png', 'kak-nauchitsya-pechatat-vslepuyu/**', 'skorost-pechati/**', 'stats/**', 'README.md']
 permissions:
   contents: write
 jobs:
@@ -54,5 +54,12 @@ jobs:
           jq -n --arg v "1.0.${{ github.run_number }}" --arg n "${NOTES:-Улучшения и исправления}" '{version:$v,notes:$n}' > out/latest.json
           cat out/latest.json
           ls -la out
+          # копим счётчик скачиваний: при пересоздании релиза его собственные счётчики обнуляются
+          CUR=$(gh api repos/$GH_REPO/releases/tags/latest 2>/dev/null || echo '{"assets":[]}')
+          BASE=$(gh api repos/$GH_REPO/releases/tags/stats --jq .body 2>/dev/null || echo '{}')
+          echo "$BASE" | jq -e . >/dev/null 2>&1 || BASE='{}'
+          NEW=$(jq -cn --argjson b "$BASE" --argjson c "$CUR" 'def cnt(n): ([$c.assets[]? | select(.name|test(n)) | .download_count] | add // 0); {win: (($b.win//0)+cnt("Setup.exe")), macArm: (($b.macArm//0)+cnt("arm64.dmg")), macIntel: (($b.macIntel//0)+cnt("x64.dmg")), checks: (($b.checks//0)+cnt("latest.json"))}')
+          echo "stats: $NEW"
+          if gh release view stats >/dev/null 2>&1; then gh release edit stats --notes "$NEW"; else gh release create stats --prerelease --title "Статистика скачиваний (служебный релиз)" --notes "$NEW"; fi
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest out/* --title "Swift Nimble Exact Input System" --notes "Windows: файл .exe. Mac: файл .dmg (Apple Silicon: arm64, Intel: x64)."

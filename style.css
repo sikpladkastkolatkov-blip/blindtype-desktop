@@ -219,3 +219,8 @@ details[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
 .support-band{padding:56px 0;border-top:1px solid var(--line)}
 .support-in{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
 .support-in h2{margin:0 0 8px;font-size:1.5rem}.support-in p{margin:0;max-width:56ch;color:var(--muted);line-height:1.6}
+
+.whatsnew{padding:72px 0;border-top:1px solid var(--line)}
+.wn-list{display:grid;gap:28px;max-width:760px;margin-top:28px}
+.wn-item time{display:block;font-weight:600;color:var(--bone);margin-bottom:8px}
+.wn-item ul{margin:0;padding-left:1.2em;color:var(--muted);line-height:1.65}.wn-item li{margin:4px 0}

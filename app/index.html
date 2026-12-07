@@ -39,11 +39,15 @@
             <p class="subtitle">Просто начни печатать — таймер запустится сам.</p>
           </div>
           <div class="top-actions">
+            <label class="field-inline"><span>Раскладка</span>
+              <select id="layoutSelect" aria-label="Раскладка клавиатуры"><option value="ru">Русская</option><option value="en">English</option></select>
+            </label>
             <label class="field-inline"><span>Режим</span>
               <select id="modeSelect" aria-label="Режим упражнения">
                 <option value="normal">Обычный текст</option>
                 <option value="weak">Проблемные буквы</option>
                 <option value="sentences">Предложения</option>
+                <option value="timed">На время — 1 минута</option>
               </select>
             </label>
             <button id="restartBtn" class="secondary-btn">&#8635; <span>Начать заново</span></button>
@@ -73,7 +77,7 @@
         </section>
 
         <section class="keyboard-section" id="keyboardSection">
-          <div class="keyboard-heading"><div><span class="section-kicker">ВИРТУАЛЬНАЯ КЛАВИАТУРА</span><span class="keyboard-note">Русская раскладка · ЙЦУКЕН</span></div><span class="finger-legend"><i></i> <span id="fingerName">Подсказка следующей клавиши</span></span></div>
+          <div class="keyboard-heading"><div><span class="section-kicker">ВИРТУАЛЬНАЯ КЛАВИАТУРА</span><span class="keyboard-note" id="kbNote">Русская раскладка · ЙЦУКЕН</span></div><span class="finger-legend"><i></i> <span id="fingerName">Подсказка следующей клавиши</span></span></div>
           <div class="keyboard-stage">
             <svg id="hands" class="hands-art hands-live" role="img" aria-label="Руки: подсвечивается палец, которым нужно нажать следующую клавишу"></svg>
             <div id="keyboard" class="keyboard" aria-label="Виртуальная русская клавиатура"></div>
@@ -115,8 +119,8 @@
           <section class="panel">
             <h2>Тренировка</h2>
             <label class="row"><span>Цель на день, упражнений <small>(от 25 до 500)</small></span><input type="number" class="num" min="25" max="500" step="1" data-setting="dailyExercises"></label>
-            <label class="row"><span>Слов в упражнении</span>
-              <select data-setting="words"><option value="12">12</option><option value="24">24</option><option value="36">36</option><option value="60">60</option></select></label>
+            <label class="row"><span>Слов в упражнении <small>(от 12 до 300)</small></span><input type="number" class="num" min="12" max="300" step="1" data-setting="words"></label>
+            <label class="row"><span>Раскладка клавиатуры</span><select data-setting="layout"><option value="ru">Русская</option><option value="en">English</option></select></label>
             <label class="row"><span>Показывать виртуальную клавиатуру</span><input type="checkbox" data-setting="showKeyboard"></label>
             <label class="row"><span>Показывать руки</span><input type="checkbox" data-setting="showHands"></label>
           </section>
