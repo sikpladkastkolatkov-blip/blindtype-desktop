@@ -22,7 +22,9 @@ const Online = (() => {
     if (c === "validation_failed" || m.includes("valid email") || m.includes("invalid email")) return "Проверьте адрес почты.";
     if (c === "signup_disabled") return "Регистрация сейчас отключена.";
     if (err.status === 0) return "Нет связи с сервером. Проверьте интернет.";
-    return "Не получилось выполнить запрос. Попробуйте позже.";
+    if (err.status === 404 || c === "PGRST202" || c === "42883") return "На сервере ещё не созданы таблицы: нужно выполнить SQL-файл в Supabase (SQL Editor → Run).";
+    if (err.status === 401 || err.status === 403) return "Сервер не принял запрос (" + err.status + "). Проверьте настройки Supabase.";
+    return "Не получилось выполнить запрос (" + (err.status || "?") + (c ? ", " + c : "") + "). Попробуйте позже.";
   }
   async function api(path, {method = "GET", body, token, prefer} = {}) {
     const headers = {apikey: KEY};
