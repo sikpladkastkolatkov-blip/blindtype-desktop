@@ -23,7 +23,7 @@ const Online = (() => {
     if (c === "signup_disabled") return "Регистрация сейчас отключена.";
     if (err.status === 0) return "Нет связи с сервером. Проверьте интернет.";
     if (err.status === 404 || c === "PGRST202" || c === "42883") return "На сервере ещё не созданы таблицы: нужно выполнить SQL-файл в Supabase (SQL Editor → Run).";
-    if (err.status === 401 || err.status === 403) return "Сервер не принял запрос (" + err.status + "). Проверьте настройки Supabase.";
+    if (err.status === 401 || err.status === 403) return "Сервер не принял запрос (" + err.status + (c ? ", " + c : "") + "): " + String(err.message).slice(0, 120);
     return "Не получилось выполнить запрос (" + (err.status || "?") + (c ? ", " + c : "") + "). Попробуйте позже.";
   }
   async function api(path, {method = "GET", body, token, prefer} = {}) {
