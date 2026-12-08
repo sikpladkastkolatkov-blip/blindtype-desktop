@@ -50,7 +50,7 @@ async function checkForUpdate(current, base = BASE) {
 }
 
 function assetName(platform, arch) {
-  if (platform === "win32") return "Swift-Nimble-Exact-Input-System-Setup.exe";
+  if (platform === "win32") return "Swift-Nimble-Exact-Input-System-Update.exe";
   if (platform === "darwin") return `Swift-Nimble-Exact-Input-System-mac-${arch === "arm64" ? "arm64" : "x64"}.dmg`;
   return null;
 }

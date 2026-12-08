@@ -54,6 +54,8 @@ jobs:
           NOTES=$(printf '%s' "$MSG" | head -n1)
           jq -n --arg v "1.0.${{ github.run_number }}" --arg n "${NOTES:-Улучшения и исправления}" '{version:$v,notes:$n}' > out/latest.json
           cat out/latest.json
+          # копия установщика только для обновлений внутри приложения: её скачивания не считаются в статистике
+          cp out/Swift-Nimble-Exact-Input-System-Setup.exe out/Swift-Nimble-Exact-Input-System-Update.exe
           ls -la out
           # копим счётчик скачиваний: при пересоздании релиза его собственные счётчики обнуляются
           CUR=$(gh api repos/$GH_REPO/releases/tags/latest 2>/dev/null) || CUR='{"assets":[]}'
