@@ -182,8 +182,8 @@ const Online = (() => {
   const isOpen = () => !$o("authOverlay").classList.contains("hidden");
   function paint() {
     const label = session ? (session.nick || "Аккаунт") : "Войти";
-    $o("accountLabel").textContent = label;
     $o("accountBtn").title = session ? "Аккаунт: " + label : "Войти или зарегистрироваться";
+    $o("accountBtn").classList.toggle("on", !!session);
     $o("authOut").classList.toggle("hidden", !!session);
     $o("authIn").classList.toggle("hidden", !session);
     if (session) {

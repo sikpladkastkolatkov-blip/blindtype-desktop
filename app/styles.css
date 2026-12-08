@@ -310,3 +310,12 @@ body.mac .brand{padding-top:42px}
 .lb .lb-num{text-align:right;font-variant-numeric:tabular-nums}.lb .lb-pos{width:44px;color:var(--muted)}
 .lb tr:nth-child(1) .lb-pos{color:#ffd45a;font-weight:800}.lb tr:nth-child(2) .lb-pos{color:#cfd6e4;font-weight:800}.lb tr:nth-child(3) .lb-pos{color:#d99a66;font-weight:800}
 .lb tr.me{background:#7fb4ff1a}
+
+.profile-btn{position:relative;align-self:center;width:36px;height:36px;margin:0 8px 0 0;padding:0;border:0;border-radius:50%;background:transparent;color:#aab4c6;cursor:pointer;-webkit-app-region:no-drag;display:grid;place-items:center}
+.profile-btn svg{width:30px;height:30px}
+.profile-btn .ring{fill:none;stroke:currentColor;stroke-width:1.5}.profile-btn .fill{fill:currentColor}
+.profile-btn:hover,.profile-btn:focus-visible{color:#fff;background:#ffffff14}
+.profile-btn.on{color:#9fd0ff}
+.profile-btn.on::after{content:"";position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:#3ddc84;border:2px solid #141821}
+.profile-btn{margin-left:auto}
+.profile-btn+.window-actions{margin-left:0}
