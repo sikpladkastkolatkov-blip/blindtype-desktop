@@ -81,3 +81,11 @@ $$;
 
 grant execute on function public.nickname_free(text) to anon, authenticated;
 grant execute on function public.leaderboard(text, int) to anon, authenticated;
+
+-- права доступа к таблицам (в новых проектах Supabase они не выдаются автоматически)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant select, insert, update on public.progress to authenticated;
+grant select on public.scores to anon, authenticated;
+grant insert on public.scores to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
