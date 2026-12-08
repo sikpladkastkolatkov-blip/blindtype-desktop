@@ -63,6 +63,8 @@ jobs:
           BASE=$(gh api repos/$GH_REPO/releases/tags/stats --jq .body 2>/dev/null) || BASE='{}'
           echo "$BASE" | jq -e 'type=="object"' >/dev/null 2>&1 || BASE='{}'
           NEW=$(jq -cn --argjson b "$BASE" --argjson c "$CUR" 'def cnt(n): ([$c.assets[]? | select(.name|test(n)) | .download_count] | add // 0); {win: (($b.win//0)+cnt("Setup.exe")), macArm: (($b.macArm//0)+cnt("arm64.dmg")), macIntel: (($b.macIntel//0)+cnt("x64.dmg")), checks: (($b.checks//0)+cnt("latest.json"))}')
+          # коммит с пометкой [reset-stats] в тексте обнуляет счётчик скачиваний
+          case "$MSG" in *"[reset-stats]"*) NEW='{"win":0,"macArm":0,"macIntel":0,"checks":0}';; esac
           echo "stats: $NEW"
           if gh release view stats >/dev/null 2>&1; then gh release edit stats --notes "$NEW"; else gh release create stats --prerelease --title "Статистика скачиваний (служебный релиз)" --notes "$NEW"; fi
           # если сборка для Mac не удалась, оставляем прежние .dmg, чтобы ссылки на сайте не ломались
