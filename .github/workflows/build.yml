@@ -38,6 +38,7 @@ jobs:
           path: dist/*.dmg
   release:
     needs: [build-windows, build-mac]
+    if: ${{ !cancelled() && needs.build-windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -61,5 +62,9 @@ jobs:
           NEW=$(jq -cn --argjson b "$BASE" --argjson c "$CUR" 'def cnt(n): ([$c.assets[]? | select(.name|test(n)) | .download_count] | add // 0); {win: (($b.win//0)+cnt("Setup.exe")), macArm: (($b.macArm//0)+cnt("arm64.dmg")), macIntel: (($b.macIntel//0)+cnt("x64.dmg")), checks: (($b.checks//0)+cnt("latest.json"))}')
           echo "stats: $NEW"
           if gh release view stats >/dev/null 2>&1; then gh release edit stats --notes "$NEW"; else gh release create stats --prerelease --title "Статистика скачиваний (служебный релиз)" --notes "$NEW"; fi
+          # если сборка для Mac не удалась, оставляем прежние .dmg, чтобы ссылки на сайте не ломались
+          for f in Swift-Nimble-Exact-Input-System-mac-arm64.dmg Swift-Nimble-Exact-Input-System-mac-x64.dmg; do
+            [ -f "out/$f" ] || gh release download latest -p "$f" -D out || true
+          done
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest out/* --title "Swift Nimble Exact Input System" --notes "Windows: файл .exe. Mac: файл .dmg (Apple Silicon: arm64, Intel: x64)."
