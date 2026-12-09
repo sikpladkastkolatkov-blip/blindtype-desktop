@@ -409,3 +409,6 @@ button.pf-banner:hover .pf-edit,button.pf-banner:focus-visible .pf-edit{opacity:
 #view-profile .pf-edit{top:52px;right:24px}
 #view-profile .pf-cols{padding-bottom:28px}
 @media(max-width:600px){#view-profile .pf-head,#view-profile .pf-cols{width:calc(100% - 24px)}}
+.profile-btn.has-av svg{display:none}
+.profile-btn .pb-av{display:block;line-height:0}
+.profile-btn.has-av{overflow:visible}

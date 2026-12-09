@@ -117,7 +117,7 @@ const Online = (() => {
     return r && r[0] ? r[0] : null;
   }
   function refreshUi() {
-    try { saveData(); updateGoal(); renderStreak(); if (currentView === "profile" && typeof Profile !== "undefined") Profile.render(); if (currentView === "achievements") renderAchievements(); if (typeof Profile !== "undefined") { if (!Profile.check() && currentView === "profile") Profile.render(); } } catch (e) {}
+    try { saveData(); updateGoal(); renderStreak(); if (currentView === "profile" && typeof Profile !== "undefined") Profile.render(); if (currentView === "achievements") renderAchievements(); if (typeof Profile !== "undefined") { Profile.paintTop(); if (!Profile.check() && currentView === "profile") Profile.render(); } } catch (e) {}
   }
   async function sync(manual) {
     if (!session || busy) return;

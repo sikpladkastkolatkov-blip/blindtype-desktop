@@ -132,7 +132,17 @@ const Profile = (() => {
   const sync = () => { if (typeof Online !== "undefined") Online.schedulePush(); };
   function nick() { return (typeof Online !== "undefined" && Online.nick()) || "Гость"; }
   const bannerBg = (b) => b ? "url('" + b + "')" : bannerCSS("rain");
+  function paintTop() {
+    const b = document.getElementById("accountBtn"); if (!b) return;
+    ensure(); const pr = P();
+    let el = b.querySelector(".pb-av");
+    if (!pr.avatar) { if (el) el.remove(); b.classList.remove("has-av"); return; }
+    if (!el) { el = document.createElement("span"); el.className = "pb-av"; b.appendChild(el); }
+    el.innerHTML = avatarHTML(40, owned(curFrame()) ? curFrame() : "", pr.avatar);
+    b.classList.add("has-av");
+  }
   function render() {
+    paintTop();
     ensure(); const p = P();
     const days = Object.keys(data.days || {}).sort();
     $p("pfBanner").style.backgroundImage = bannerBg(p.banner);
@@ -189,11 +199,11 @@ const Profile = (() => {
       const f = e.target.closest("[data-frame]"); if (!f) return;
       const id = f.dataset.frame; if (owned(id)) wear(id); else toast("Рамка закрыта: выполни квест, наведи на неё, чтобы увидеть какой");
     });
-    ensure(); setTimeout(check, 1500);
+    ensure(); paintTop(); setTimeout(check, 1500);
   }
   function noteSound(type) {
     ensure(); if (!data.flags.sounds[type]) { data.flags.sounds[type] = 1; saveData(); check(); }
   }
   init();
-  return {render, check, noteSound, frameSVG, questsDone, showUser};
+  return {render, check, paintTop, noteSound, frameSVG, questsDone, showUser};
 })();
