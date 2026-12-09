@@ -89,3 +89,12 @@ grant select, insert, update on public.progress to authenticated;
 grant select on public.scores to anon, authenticated;
 grant insert on public.scores to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- профиль: аватар, баннер и рамка видны другим игрокам
+alter table public.profiles add column if not exists avatar text;
+alter table public.profiles add column if not exists banner text;
+alter table public.profiles add column if not exists frame text;
+grant select on public.profiles to anon, authenticated;
+grant update (avatar, banner, frame) on public.profiles to authenticated;
+drop policy if exists "profiles update own" on public.profiles;
+create policy "profiles update own" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);

@@ -4,7 +4,7 @@ const Profile = (() => {
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const P = () => data.profile || (data.profile = {});
   const curFrame = () => { const f = P().frame; return f === undefined ? "thorns" : f; };
-  const curPreset = () => P().preset || "rain";
+  
   const ensure = () => { data.frames = data.frames || {}; data.banners = data.banners || {}; data.quests = data.quests || {}; data.flags = data.flags || {}; data.flags.sounds = data.flags.sounds || {}; };
 
   // ---------- рисунки рамок (SVG, viewBox -64..64, аватар внутри круга радиуса ~48) ----------
@@ -44,6 +44,11 @@ const Profile = (() => {
       ring(51, 4, "#c8932a") + ring(51, 1.600, "#ffe08a") + ring(47, .8, "#ffe08a", 'opacity=".6"') +
       around(8, 53, (x, y, d, i) => `<path class="bulb" style="animation-delay:${(i % 4) * .3}s" d="M0 -6L1.800 -1.800L6 0L1.800 1.800L0 6L-1.800 1.800L-6 0L-1.800 -1.800z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 11})" fill="#fff1b8"/>`, 0.2)}
   };
+  FRAMES.star = {name: "Рождественская звезда", how: "Квест «Мастер зимы»", cls: "tw", svg: () =>
+      ring(51, 2, "#ffd45a") + `<path class="bulb" d="M0 -64l4 9h10l-8 6 3 10-9-6-9 6 3-10-8-6h10z" fill="#ffd45a" transform="translate(0 4) scale(.9)"/>` +
+      around(12, 51, (x, y, d, i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 2 ? 1.600 : 2.600}" fill="#fff4c2"/>`, 0.1)};
+  FRAMES.brush = {name: "Радужное кольцо", how: "Квест «Свой стиль»", svg: () =>
+      around(36, 50.500, (x, y, d, i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.200" fill="hsl(${i * 10} 90% 62%)"/>`)};
   const frameSVG = (id) => FRAMES[id] ? `<svg class="av-frame ${FRAMES[id].cls || ""}" viewBox="-64 -64 128 128" aria-hidden="true">${FRAMES[id].svg()}</svg>` : "";
 
   // ---------- баннеры (SVG 1200x300) ----------
@@ -52,12 +57,6 @@ const Profile = (() => {
   const blur = (id, n) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${n}"/></filter>`;
   const BANNERS = {
     rain: {name: "Ночной дождь", how: "Есть у всех", make: () => { const r = rng(7); let b = ""; for (let i = 0; i < 16; i++) b += `<circle cx="${r() * 1200}" cy="${r() * 300}" r="${18 + r() * 40}" fill="${["#7fd4ff", "#ffd9a0", "#ffffff"][i % 3]}" opacity="${.08 + r() * .14}" filter="url(#b)"/>`; for (let i = 0; i < 90; i++) { const x = r() * 1200, y = r() * 300; b += `<path d="M${x} ${y}l-6 26" stroke="#bfe6ff" stroke-width="1" opacity="${.05 + r() * .12}"/>`; } return svgURI(`<rect width="1200" height="300" fill="url(#g)"/>${b}`, `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07131b"/><stop offset="1" stop-color="#10303a"/></linearGradient>${blur("b", 14)}`); }},
-    thorns: {name: "Шипы", how: "Есть у всех", make: () => { const r = rng(11); let b = ""; for (let k = 0; k < 4; k++) { let d = `M-20 ${220 + k * 22}`, x = -20; const pts = []; while (x < 1240) { const nx = x + 90 + r() * 40, y = 150 + k * 28 + Math.sin(x / 130 + k) * 55; d += ` Q${(x + nx) / 2} ${y + (r() - .5) * 60} ${nx} ${y}`; pts.push([nx, y]); x = nx; } b += `<path d="${d}" fill="none" stroke="#6f3fd0" stroke-width="${3 - k * .4}" opacity="${.85 - k * .14}"/>`; pts.forEach(([px, py], i) => { b += `<path d="M${px - 6} ${py}L${px + (i % 2 ? 8 : -8)} ${py - 24}L${px + 6} ${py}z" fill="#b57cff" opacity="${.8 - k * .15}"/>`; }); } return svgURI(`<rect width="1200" height="300" fill="url(#g)"/><circle cx="930" cy="90" r="120" fill="#8f4dff" opacity=".35" filter="url(#b)"/>${b}`, `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0714"/><stop offset="1" stop-color="#1d0f33"/></linearGradient>${blur("b", 40)}`); }},
-    keys: {name: "Закат клавиш", how: "Есть у всех", make: () => { let b = ""; for (let row = 0; row < 3; row++) for (let i = 0; i < 18; i++) b += `<rect x="${i * 70 - row * 22 + 6}" y="${150 + row * 56}" width="58" height="46" rx="9" fill="#ffffff" opacity="${.05 + row * .03}"/>`; return svgURI(`<rect width="1200" height="300" fill="url(#g)"/><circle cx="250" cy="130" r="90" fill="#ffd2a0" opacity=".55" filter="url(#b)"/>${b}`, `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f6b"/><stop offset=".6" stop-color="#b24a7a"/><stop offset="1" stop-color="#f08a4b"/></linearGradient>${blur("b", 30)}`); }},
-    aurora: {name: "Северное сияние", how: "Есть у всех", make: () => svgURI(`<rect width="1200" height="300" fill="#050b18"/><path d="M0 170C200 60 360 240 600 120S980 40 1200 150V0H0z" fill="#2cf0a8" opacity=".35" filter="url(#b)"/><path d="M0 220C260 120 420 280 700 170S1000 120 1200 210V60H0z" fill="#6a6bff" opacity=".35" filter="url(#b)"/><path d="M0 120C240 40 460 160 760 70S1040 40 1200 100V0H0z" fill="#b24cff" opacity=".3" filter="url(#b)"/>${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 97) % 1200}" cy="${(i * 53) % 220}" r="1.200" fill="#fff" opacity=".6"/>`).join("")}`, blur("b", 26))},
-    neon: {name: "Неон", how: "Есть у всех", make: () => { let b = ""; for (let i = -12; i <= 12; i++) b += `<path d="M${600 + i * 40} 170L${600 + i * 150} 300" stroke="#ff4fd8" stroke-width="1.400" opacity=".6"/>`; for (let j = 0; j < 6; j++) b += `<path d="M0 ${175 + j * j * 4 + j * 8}H1200" stroke="#38e8ff" stroke-width="1.400" opacity=".5"/>`; return svgURI(`<rect width="1200" height="300" fill="url(#g)"/><circle cx="600" cy="165" r="70" fill="#ff4fd8" opacity=".75" filter="url(#b)"/>${b}`, `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0620"/><stop offset="1" stop-color="#1a0a3a"/></linearGradient>${blur("b", 22)}`); }},
-    ny: {name: "Новогодняя ночь", how: "Квест «Мастер зимы»", make: () => { const r = rng(5); let b = ""; for (let i = 0; i < 120; i++) b += `<circle cx="${r() * 1200}" cy="${r() * 300}" r="${.8 + r() * 2.400}" fill="#fff" opacity="${.3 + r() * .6}"/>`; for (let i = 0; i < 14; i++) b += `<circle cx="${r() * 1200}" cy="${40 + r() * 200}" r="${14 + r() * 26}" fill="${["#ffcf6b", "#ff6b7a", "#7fd4ff"][i % 3]}" opacity=".16" filter="url(#b)"/>`; let tr = ""; for (let i = 0; i < 9; i++) { const x = 60 + i * 140 + r() * 60, h = 70 + r() * 60; tr += `<path d="M${x} 300L${x + 38} ${300 - h * .55}L${x + 16} ${300 - h * .55}L${x + 32} ${300 - h * .95}L${x + 12} ${300 - h * .95}L${x} ${300 - h * 1.35}L${x - 12} ${300 - h * .95}L${x - 32} ${300 - h * .95}L${x - 16} ${300 - h * .55}L${x - 38} ${300 - h * .55}z" fill="#071a22"/>`; } let g = `<path d="M-10 40Q300 130 600 50T1210 60" fill="none" stroke="#21402f" stroke-width="2"/>`; for (let i = 0; i < 22; i++) { const x = i * 55; const y = 40 + (Math.sin(i * .55) * 28 + 40); g += `<circle cx="${x}" cy="${y}" r="5" fill="${["#ff4b5c", "#ffd45a", "#4bb3ff", "#5dffa0"][i % 4]}"/>`; } return svgURI(`<rect width="1200" height="300" fill="url(#g)"/>${b}${tr}${g}`, `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d2a"/><stop offset="1" stop-color="#14305a"/></linearGradient>${blur("b", 10)}`); }},
-    lab: {name: "Лаборатория тестера", how: "Квест «Свой стиль»", make: () => { const r = rng(21); let b = ""; for (let i = 0; i < 26; i++) { let x = r() * 1200, y = r() * 300, d = `M${x} ${y}`; for (let k = 0; k < 4; k++) { if (k % 2) y += (r() - .5) * 120; else x += (r() - .5) * 220; d += `L${x} ${y}`; } b += `<path d="${d}" fill="none" stroke="#35e08a" stroke-width="1.600" opacity="${.25 + r() * .4}"/><circle cx="${x}" cy="${y}" r="4" fill="#0a1a12" stroke="#35e08a" stroke-width="1.600"/>`; } return svgURI(`<rect width="1200" height="300" fill="url(#g)"/>${b}`, `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04110c"/><stop offset="1" stop-color="#0b2a1d"/></linearGradient>`); }}
   };
   const bannerCache = {};
   const bannerCSS = (id) => bannerCache[id] || (bannerCache[id] = (BANNERS[id] || BANNERS.rain).make());
@@ -80,18 +79,17 @@ const Profile = (() => {
     {id: "ny_lights", theme: "ny", icon: "🎄", title: "Огни гирлянды", desc: "Выполняй цель дня 7 дней подряд", goal: 7, cur: () => nyRun(), frame: "lights"},
     {id: "ny_words", theme: "ny", icon: "🎁", title: "Ёлочные шары", desc: "Напечатай 1000 слов за марафон", goal: 1000, cur: () => Math.floor(nyKeys().reduce((s, k) => s + ((data.days[k] || {}).chars || 0), 0) / 5), frame: "baubles"},
     {id: "ny_eve", theme: "ny", icon: "🎆", title: "Новогодняя ночь", desc: "Выполни цель дня 31 декабря или 1 января", goal: 1, cur: () => (done("2026-12-31") || done("2027-01-01")) ? 1 : 0, frame: "wreath"},
-    {id: "ny_all", theme: "ny", icon: "☃️", title: "Мастер зимы", desc: "Выполни все четыре новогодних квеста", goal: 4, cur: () => ["ny_snow", "ny_lights", "ny_words", "ny_eve"].filter(id => data.quests[id]).length, banner: "ny"},
+    {id: "ny_all", theme: "ny", icon: "☃️", title: "Мастер зимы", desc: "Выполни все четыре новогодних квеста", goal: 4, cur: () => ["ny_snow", "ny_lights", "ny_words", "ny_eve"].filter(id => data.quests[id]).length, frame: "star"},
     {id: "beta_start", theme: "beta", icon: "🚀", title: "Первопроходец", desc: "Создай аккаунт и войди в него", goal: 1, cur: () => logged() ? 1 : 0, frame: "beta"},
     {id: "beta_run", theme: "beta", icon: "⏱️", title: "Минутный забег", desc: "Пройди режим «На время — 1 минута»", goal: 1, cur: () => data.totals.timed || 0, frame: "clock"},
     {id: "beta_en", theme: "beta", icon: "🔤", title: "Полиглот", desc: "Сделай 3 упражнения на английской раскладке", goal: 3, cur: () => data.totals.enEx || 0, frame: "polyglot"},
     {id: "beta_sound", theme: "beta", icon: "🎧", title: "Звукорежиссёр", desc: "Попробуй 4 разных звука нажатия клавиш", goal: 4, cur: () => Object.keys(data.flags.sounds || {}).length, frame: "waves"},
-    {id: "beta_profile", theme: "beta", icon: "🎨", title: "Свой стиль", desc: "Поставь свой аватар и свой баннер", goal: 2, cur: () => (P().avatar ? 1 : 0) + (P().banner ? 1 : 0), banner: "lab"},
+    {id: "beta_profile", theme: "beta", icon: "🎨", title: "Свой стиль", desc: "Поставь свой аватар и свой баннер", goal: 2, cur: () => (P().avatar ? 1 : 0) + (P().banner ? 1 : 0), frame: "brush"},
     {id: "beta_all", theme: "beta", icon: "🏆", title: "Золотой тестер", desc: "Выполни все квесты бета-теста", goal: 5, cur: () => ["beta_start", "beta_run", "beta_en", "beta_sound", "beta_profile"].filter(id => data.quests[id]).length, frame: "golden"}
   ];
   const THEMES = {ny: {title: "Новогодний марафон", sub: "С 8 декабря 2026 по 10 января 2027"}, beta: {title: "Бета-тест приложения", sub: "Помогаешь нам делать SNEIS лучше"}};
   const owned = (id) => id === "thorns" || !!data.frames[id];
-  const bannerOwned = (id) => ["rain", "thorns", "keys", "aurora", "neon"].includes(id) || !!data.banners[id];
-
+  
   function check() {
     ensure(); let changed = false;
     for (let pass = 0; pass < 2; pass++) for (const q of QUESTS) {
@@ -101,7 +99,7 @@ const Profile = (() => {
         data.quests[q.id] = Date.now(); changed = true;
         if (q.frame) data.frames[q.frame] = Date.now();
         if (q.banner) data.banners[q.banner] = Date.now();
-        const what = q.frame ? "рамка «" + FRAMES[q.frame].name + "»" : "баннер «" + BANNERS[q.banner].name + "»";
+        const what = q.frame ? "рамка «" + FRAMES[q.frame].name + "»" : "баннер";
         toast("Квест выполнен: " + q.title + ". Получена " + what);
       }
     }
@@ -111,7 +109,7 @@ const Profile = (() => {
 
   // ---------- картинки с компьютера ----------
   function loadImage(file) {
-    return new Promise((res, rej) => { const url = URL.createObjectURL(file), img = new Image(); img.onload = () => { URL.revokeObjectURL(url); res(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad")); }; img.src = url; });
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = () => rej(new Error("read")); fr.onload = () => { const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error("bad")); img.src = fr.result; }; fr.readAsDataURL(file); });
   }
   async function fitImage(file, w, h, type) {
     const img = await loadImage(file), c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -123,70 +121,73 @@ const Profile = (() => {
   async function setImage(kind, file) {
     try {
       P()[kind] = kind === "avatar" ? await fitImage(file, 256, 256, "image/webp") : await fitImage(file, 1200, 300, "image/webp");
-      if (kind === "banner") P().preset = null;
-      saveData(); render(); check(); if (typeof Online !== "undefined") Online.schedulePush();
+            saveData(); render(); check(); if (typeof Online !== "undefined") Online.schedulePush(true);
       toast(kind === "avatar" ? "Аватар обновлён" : "Баннер обновлён");
-    } catch (e) { toast("Не удалось открыть картинку"); }
+    } catch (e) { toast("Не удалось открыть картинку: " + (e && e.message || e)); }
   }
 
   // ---------- отрисовка ----------
-  const avatarHTML = (size, frame, extra = "") => `<div class="av ${extra}" style="--s:${size}px"><div class="av-img" style="background-image:${P().avatar ? "url('" + P().avatar + "')" : DEFAULT_AVATAR}"></div>${frameSVG(frame)}</div>`;
-  const miniAvatar = (frame) => `<div class="av" style="--s:64px"><div class="av-img" style="background-image:${DEFAULT_AVATAR}"></div>${frameSVG(frame)}</div>`;
+  const avatarHTML = (size, frame, img) => `<div class="av" style="--s:${size}px"><div class="av-img" style="background-image:${img ? "url('" + img + "')" : DEFAULT_AVATAR}"></div>${frameSVG(frame)}</div>`;
   let tab = "stats";
+  const sync = () => { if (typeof Online !== "undefined") Online.schedulePush(); };
   function nick() { return (typeof Online !== "undefined" && Online.nick()) || "Гость"; }
+  const bannerBg = (b) => b ? "url('" + b + "')" : bannerCSS("rain");
   function render() {
     ensure(); const p = P();
     const days = Object.keys(data.days || {}).sort();
-    $p("pfBanner").style.backgroundImage = p.banner ? "url('" + p.banner + "')" : bannerCSS(curPreset());
-    $p("pfAvatar").innerHTML = avatarHTML(136, owned(curFrame()) ? curFrame() : "");
+    $p("pfBanner").style.backgroundImage = bannerBg(p.banner);
+    $p("pfAvatar").innerHTML = avatarHTML(136, owned(curFrame()) ? curFrame() : "", p.avatar);
     $p("pfName").textContent = nick();
     const t = data.totals, st = flameState();
-    $p("pfSub").innerHTML = [logged() ? "Онлайн-профиль" : "Локальный профиль", days.length ? "тренируется с " + new Date(days[0] + "T12:00:00").toLocaleDateString("ru-RU", {day: "numeric", month: "long", year: "numeric"}) : "", "рекорд " + Math.round(t.bestSpeed / 5) + " слов/мин"].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join("");
+    $p("pfSub").innerHTML = [logged() ? "Профиль виден другим игрокам" : "Войдите, чтобы профиль увидели другие", days.length ? "тренируется с " + new Date(days[0] + "T12:00:00").toLocaleDateString("ru-RU", {day: "numeric", month: "long", year: "numeric"}) : "", "рекорд " + Math.round(t.bestSpeed / 5) + " слов/мин"].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join("");
     $p("pfLoginBtn").textContent = logged() ? "Аккаунт" : "Войти";
     const mins = Math.floor(t.seconds / 60);
     $p("pfMini").innerHTML = [[Math.floor(t.chars / 5).toLocaleString("ru-RU"), "слов всего"], [t.exercises, "упражнений"], [(mins / 60).toFixed(1), "часов"], [(st.state === "dim" ? st.prev : st.n) + "", "дней серия"]].map(([v, l]) => `<div class="pf-m"><b>${v}</b><span>${l}</span></div>`).join("");
-    const have = Object.keys(FRAMES).filter(owned).length;
-    $p("pfFrameCount").textContent = have + " из " + Object.keys(FRAMES).length;
-    $p("pfFrameGrid").innerHTML = Object.entries(FRAMES).map(([id, f]) => `<button type="button" class="pf-fr ${owned(id) ? "" : "lock"} ${curFrame() === id ? "on" : ""}" data-frame="${id}" title="${esc(f.name + (owned(id) ? "" : " — " + f.how))}">${miniAvatar(id).replace('class="av"', 'class="av sm"')}</button>`).join("");
     document.querySelectorAll(".pf-tabs button").forEach(b => b.classList.toggle("on", b.dataset.pt === tab));
     document.querySelectorAll(".pf-pane").forEach(el => el.classList.toggle("hidden", el.dataset.pane !== tab));
     if (tab === "stats") renderStats();
-    if (tab === "quests") renderQuests();
     if (tab === "frames") renderFrames();
-    if (tab === "banners") renderBanners();
   }
   const questsDone = () => QUESTS.filter(q => data.quests[q.id]).length;
-  function renderQuests() {
-    const nyOver = new Date().toLocaleDateString("sv-SE") > NY.end;
-    $p("pfQuests").innerHTML = Object.entries(THEMES).map(([th, T]) => `<div class="q-group"><div class="q-head"><h3>${T.title}</h3><span class="muted-text">${T.sub}</span></div>` + QUESTS.filter(q => q.theme === th).map(q => {
-      let cur = 0; try { cur = q.cur(); } catch (e) {} cur = Math.min(cur, q.goal); const ok = !!data.quests[q.id], pr = Math.round(cur / q.goal * 100);
-      const rew = q.frame ? `<div class="q-rew">${miniAvatar(q.frame).replace('class="av"', 'class="av sm"')}<span>Рамка<br><b>${esc(FRAMES[q.frame].name)}</b></span></div>` : `<div class="q-rew"><i class="q-ban" style="background-image:${bannerCSS(q.banner)}"></i><span>Баннер<br><b>${esc(BANNERS[q.banner].name)}</b></span></div>`;
-      return `<article class="quest ${ok ? "ok" : ""}"><div class="q-ico">${q.icon}</div><div class="q-body"><h4>${esc(q.title)}${ok ? ' <em>выполнено</em>' : (th === "ny" && nyOver ? ' <em class="off">событие закончилось</em>' : "")}</h4><p>${esc(q.desc)}</p><div class="q-bar"><i style="width:${pr}%"></i></div><small>${cur.toLocaleString("ru-RU")} из ${q.goal.toLocaleString("ru-RU")}</small></div>${rew}</article>`;
-    }).join("") + "</div>").join("");
+  function questTip(id) {
+    const q = QUESTS.find(x => x.frame === id);
+    if (!q) return "<b>Выдаётся всем</b>";
+    let cur = 0; try { cur = q.cur(); } catch (e) {} cur = Math.min(cur, q.goal);
+    const th = THEMES[q.theme], ok = !!data.quests[q.id], late = q.theme === "ny" && !ok && new Date().toLocaleDateString("sv-SE") > NY.end;
+    return `<small>${esc(th.title)}</small><b>${q.icon} ${esc(q.title)}</b><span>${esc(q.desc)}</span><div class="q-bar"><i style="width:${Math.round(cur / q.goal * 100)}%"></i></div><small>${ok ? "Выполнено" : late ? "Событие закончилось" : cur.toLocaleString("ru-RU") + " из " + q.goal.toLocaleString("ru-RU")}</small>`;
   }
   function renderFrames() {
-    const p = P();
-    $p("pfFrameList").innerHTML = `<div class="pf-cards">` + Object.entries(FRAMES).map(([id, f]) => `<article class="pf-card ${owned(id) ? "" : "lock"}">${miniAvatar(id).replace('class="av"', 'class="av sm"')}<div><h4>${esc(f.name)}</h4><p>${owned(id) ? "Получена" : esc(f.how)}</p></div><button type="button" class="secondary-btn" data-wear="${id}" ${owned(id) ? "" : "disabled"}>${curFrame() === id ? "Снять" : "Надеть"}</button></article>`).join("") + `</div>`;
+    const have = Object.keys(FRAMES).filter(owned).length;
+    $p("pfFrameList").innerHTML = `<p class="muted-text pf-hint">Открыто ${have} из ${Object.keys(FRAMES).length}. Наведи на рамку, чтобы увидеть квест. Нажми, чтобы надеть или снять.</p><div class="pf-cards">` + Object.entries(FRAMES).map(([id, f]) =>
+      `<button type="button" class="pf-card ${owned(id) ? "" : "lock"} ${curFrame() === id ? "on" : ""}" data-frame="${id}">${avatarHTML(84, id, P().avatar)}<h4>${esc(f.name)}</h4><p>${curFrame() === id ? "Надета" : owned(id) ? "Открыта" : "Закрыта"}</p><div class="pf-tip">${questTip(id)}</div></button>`).join("") + `</div>`;
   }
-  function renderBanners() {
-    const p = P();
-    $p("pfBannerList").innerHTML = `<div class="pf-actions-row"><button type="button" class="primary-btn inline" id="pfUploadBanner">Загрузить свою картинку</button>${p.banner ? '<button type="button" class="secondary-btn" id="pfDropBanner">Убрать свою картинку</button>' : ""}<span class="muted-text">Лучше всего подходит широкая картинка, примерно 4:1</span></div><div class="pf-banners">` +
-      Object.entries(BANNERS).map(([id, b]) => `<button type="button" class="pf-bn ${bannerOwned(id) ? "" : "lock"} ${!p.banner && curPreset() === id ? "on" : ""}" data-banner="${id}" style="background-image:${bannerCSS(id)}" ${bannerOwned(id) ? "" : "disabled"}><span>${esc(b.name)}<small>${bannerOwned(id) ? "" : esc(b.how)}</small></span></button>`).join("") + `</div>`;
-    $p("pfUploadBanner").onclick = () => pick(f => setImage("banner", f));
-    if ($p("pfDropBanner")) $p("pfDropBanner").onclick = () => { P().banner = null; P().preset = curPreset(); saveData(); render(); if (typeof Online !== "undefined") Online.schedulePush(); };
+  function wear(id) { P().frame = curFrame() === id ? "" : id; saveData(); render(); sync(); }
+
+  // ---------- профиль другого игрока ----------
+  async function showUser(name) {
+    const ov = $p("pfViewOverlay"); ov.classList.remove("hidden");
+    $p("pfvName").textContent = name; $p("pfvAvatar").innerHTML = ""; $p("pfvBanner").style.backgroundImage = bannerBg(null); $p("pfvSub").textContent = "Загрузка…";
+    try {
+      const r = await Online.publicProfile(name);
+      if (!r) { $p("pfvSub").textContent = "Профиль не найден"; return; }
+      $p("pfvName").textContent = r.nickname;
+      $p("pfvBanner").style.backgroundImage = bannerBg(r.banner);
+      $p("pfvAvatar").innerHTML = avatarHTML(120, FRAMES[r.frame] ? r.frame : "", r.avatar);
+      $p("pfvSub").textContent = "На SNEIS с " + new Date(r.created_at).toLocaleDateString("ru-RU", {day: "numeric", month: "long", year: "numeric"});
+    } catch (e) { $p("pfvSub").textContent = "Не удалось загрузить профиль"; }
   }
-  function wear(id) { const p = P(); p.frame = curFrame() === id ? "" : id; saveData(); render(); if (typeof Online !== "undefined") Online.schedulePush(); }
 
   function init() {
     $p("pfAvatarBtn").addEventListener("click", () => pick(f => setImage("avatar", f)));
-    $p("pfBannerBtn").addEventListener("click", () => { tab = "banners"; render(); });
+    $p("pfBanner").addEventListener("click", () => pick(f => setImage("banner", f)));
     $p("pfLoginBtn").addEventListener("click", () => Online.open());
-    $p("pfNick").addEventListener("click", () => Online.open());
+    $p("pfvClose").addEventListener("click", () => $p("pfViewOverlay").classList.add("hidden"));
+    $p("pfViewOverlay").addEventListener("click", (e) => { if (e.target.id === "pfViewOverlay") e.target.classList.add("hidden"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") $p("pfViewOverlay").classList.add("hidden"); });
     document.querySelectorAll(".pf-tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.pt; render(); }));
     $p("view-profile").addEventListener("click", (e) => {
-      const f = e.target.closest("[data-frame]"); if (f) { const id = f.dataset.frame; if (owned(id)) wear(id); else toast(FRAMES[id].name + ": " + FRAMES[id].how); return; }
-      const w = e.target.closest("[data-wear]"); if (w && !w.disabled) return wear(w.dataset.wear);
-      const b = e.target.closest("[data-banner]"); if (b && !b.disabled) { P().preset = b.dataset.banner; P().banner = null; saveData(); render(); if (typeof Online !== "undefined") Online.schedulePush(); }
+      const f = e.target.closest("[data-frame]"); if (!f) return;
+      const id = f.dataset.frame; if (owned(id)) wear(id); else toast("Рамка закрыта: выполни квест, наведи на неё, чтобы увидеть какой");
     });
     ensure(); setTimeout(check, 1500);
   }
@@ -194,5 +195,5 @@ const Profile = (() => {
     ensure(); if (!data.flags.sounds[type]) { data.flags.sounds[type] = 1; saveData(); check(); }
   }
   init();
-  return {render, check, noteSound, frameSVG, questsDone};
+  return {render, check, noteSound, frameSVG, questsDone, showUser};
 })();

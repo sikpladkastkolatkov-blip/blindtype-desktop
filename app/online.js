@@ -103,6 +103,18 @@ const Online = (() => {
     const t = await token();
     await api("/rest/v1/progress?on_conflict=user_id", {method: "POST", token: t, prefer: "resolution=merge-duplicates,return=minimal",
       body: {user_id: session.uid, data, updated_at: new Date().toISOString()}});
+    await pushProfile();
+  }
+  async function pushProfile() {
+    const pr = data.profile || {};
+    try {
+      const t = await token();
+      await api(`/rest/v1/profiles?id=eq.${session.uid}`, {method: "PATCH", token: t, prefer: "return=minimal", body: {avatar: pr.avatar || null, banner: pr.banner || null, frame: pr.frame === undefined ? "thorns" : pr.frame}});
+    } catch (e) { profileErr = e; }
+  }
+  async function publicProfile(name) {
+    const r = await api(`/rest/v1/profiles?select=nickname,avatar,banner,frame,created_at&nickname=ilike.${encodeURIComponent(name)}&limit=1`);
+    return r && r[0] ? r[0] : null;
   }
   function refreshUi() {
     try { saveData(); updateGoal(); renderStreak(); if (currentView === "profile" && typeof Profile !== "undefined") Profile.render(); if (currentView === "achievements") renderAchievements(); if (typeof Profile !== "undefined") { if (!Profile.check() && currentView === "profile") Profile.render(); } } catch (e) {}
@@ -123,6 +135,7 @@ const Online = (() => {
     }
     busy = false; paint();
   }
+  let profileErr = null;
   function schedulePush() {
     if (!session) return;
     clearTimeout(syncTimer);
@@ -208,7 +221,7 @@ const Online = (() => {
     try {
       const days = $o("lbPeriod").value === "week" ? 7 : null;
       const rows = await api("/rest/v1/rpc/leaderboard", {method: "POST", body: {p_layout: $o("lbLayout").value, p_days: days}});
-      body.innerHTML = rows.length ? rows.map((r, i) => `<tr class="${session && session.nick && r.nickname.toLowerCase() === session.nick.toLowerCase() ? "me" : ""}"><td class="lb-pos">${i + 1}</td><td>${esc(r.nickname)}</td><td class="lb-num">${r.wpm}</td><td class="lb-num">${r.accuracy}%</td><td>${new Date(r.created_at).toLocaleDateString("ru-RU")}</td></tr>`).join("")
+      body.innerHTML = rows.length ? rows.map((r, i) => `<tr class="${session && session.nick && r.nickname.toLowerCase() === session.nick.toLowerCase() ? "me" : ""}"><td class="lb-pos">${i + 1}</td><td><button type="button" class="lb-nick" data-nick="${esc(r.nickname)}">${esc(r.nickname)}</button></td><td class="lb-num">${r.wpm}</td><td class="lb-num">${r.accuracy}%</td><td>${new Date(r.created_at).toLocaleDateString("ru-RU")}</td></tr>`).join("")
         : '<tr><td colspan="5" class="muted-text">Пока никого нет. Пройдите забег на минуту, и вы будете первым.</td></tr>';
       note.textContent = session ? "Вы вошли как " + (session.nick || session.email) + ". Результат забега попадает сюда автоматически." : "Чтобы попасть в таблицу, войдите в аккаунт.";
     } catch (e) { body.innerHTML = ""; note.textContent = human(e); }
@@ -231,13 +244,14 @@ const Online = (() => {
   }
 
   function init() {
-    $o("accountBtn").addEventListener("click", openAuth);
+    $o("accountBtn").addEventListener("click", () => showView("profile"));
     $o("settingsAccountBtn").addEventListener("click", openAuth);
     $o("authClose").addEventListener("click", closeAuth);
     $o("authOverlay").addEventListener("mousedown", (e) => { if (e.target === $o("authOverlay")) closeAuth(); });
     document.querySelectorAll("[data-auth]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.auth)));
     $o("authOut").addEventListener("submit", (e) => { e.preventDefault(); submit(); });
     $o("authLogout").addEventListener("click", logout);
+    $o("lbBody").addEventListener("click", (e) => { const b = e.target.closest("[data-nick]"); if (b && typeof Profile !== "undefined") Profile.showUser(b.dataset.nick); });
     $o("authSyncBtn").addEventListener("click", () => sync(true));
     ["lbLayout", "lbPeriod"].forEach(id => $o(id).addEventListener("change", renderLeaders));
     $o("lbRefresh").addEventListener("click", renderLeaders);
@@ -248,5 +262,5 @@ const Online = (() => {
     if (session) { loadNick().catch(() => {}).then(() => { paint(); return sync(false); }); }
   }
   init();
-  return {renderLeaders, afterExercise, mergeData, hasProgress, schedulePush, isLogged: () => !!session, nick: () => (session && session.nick) || "", open: openAuth};
+  return {renderLeaders, afterExercise, mergeData, hasProgress, schedulePush, isLogged: () => !!session, publicProfile, nick: () => (session && session.nick) || "", open: openAuth};
 })();

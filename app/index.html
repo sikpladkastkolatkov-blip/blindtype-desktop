@@ -12,7 +12,6 @@
     <div class="brand"><img class="brand-logo" src="../build/icon.png" alt=""><span class="brand-name">Swift Nimble Exact Input System</span></div>
     <nav class="tabs" aria-label="Разделы">
       <button class="tab active" data-view="train"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><span class="tab-label">Тренировка</span></button>
-      <button class="tab" data-view="profile"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span><span class="tab-label">Профиль</span></button>
       <button class="tab" data-view="leaders"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7h4v7M10 20V6h4v14M15 20v-10h4v10"/></svg></span><span class="tab-label">Рейтинг</span></button>
       <button class="tab" data-view="achievements"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span class="tab-label">Достижения</span></button>
       <button class="tab" data-view="settings"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span><span class="tab-label">Настройки</span></button>
@@ -91,8 +90,7 @@
       <!-- ПРОФИЛЬ -->
       <section id="view-profile" class="view hidden">
         <div class="pf-hero">
-          <div class="pf-banner" id="pfBanner"></div>
-          <button type="button" class="pf-edit" id="pfBannerBtn">Сменить баннер</button>
+          <button type="button" class="pf-banner" id="pfBanner" title="Загрузить свой баннер"><span class="pf-edit">Сменить баннер</span></button>
           <div class="pf-head">
             <button type="button" class="pf-avatar" id="pfAvatarBtn" title="Загрузить свой аватар"><span id="pfAvatar"></span><i class="pf-cam">Сменить</i></button>
             <div class="pf-id"><h1 id="pfName">Гость</h1><div class="pf-sub" id="pfSub"></div></div>
@@ -102,11 +100,9 @@
         <div class="pf-cols">
           <aside class="pf-side">
             <section class="panel"><h2>Коротко</h2><div class="pf-mini" id="pfMini"></div></section>
-            <section class="panel"><h2>Рамки <small class="muted-text" id="pfFrameCount"></small></h2><div class="pf-frgrid" id="pfFrameGrid"></div><p class="muted-text">Нажми на рамку, чтобы надеть. Закрытые открываются за квесты.</p></section>
-            <span id="pfNick" hidden></span>
           </aside>
           <div class="pf-main">
-            <div class="pf-tabs"><button type="button" data-pt="stats" class="on">Статистика</button><button type="button" data-pt="quests">Квесты</button><button type="button" data-pt="frames">Рамки</button><button type="button" data-pt="banners">Баннеры</button></div>
+            <div class="pf-tabs"><button type="button" data-pt="stats" class="on">Статистика</button><button type="button" data-pt="frames">Рамки</button></div>
             <div class="pf-pane" data-pane="stats">
               <div class="top-actions"><button id="trainWeakBtn" class="primary-btn inline">Тренировать проблемные буквы</button></div>
               <section class="stats totals" id="totalsGrid"></section>
@@ -115,9 +111,7 @@
                 <section class="panel"><h2>Последние 7 дней <small class="muted-text">· упражнения</small></h2><div id="weekChart" class="week-chart"></div></section>
               </div>
             </div>
-            <div class="pf-pane hidden" data-pane="quests"><div id="pfQuests"></div></div>
             <div class="pf-pane hidden" data-pane="frames"><div id="pfFrameList"></div></div>
-            <div class="pf-pane hidden" data-pane="banners"><div id="pfBannerList"></div></div>
           </div>
         </div>
       </section>
@@ -245,6 +239,7 @@
       </div>
     </div>
   </div>
+  <div id="pfViewOverlay" class="pfv hidden"><div class="pfv-card"><div class="pf-banner pfv-banner" id="pfvBanner"></div><button type="button" class="pfv-x" id="pfvClose" aria-label="Закрыть">×</button><div class="pfv-body"><div id="pfvAvatar"></div><h2 id="pfvName"></h2><p class="muted-text" id="pfvSub"></p></div></div></div>
   <script src="renderer.js"></script>
   <script src="online.js"></script>
   <script src="profile.js"></script>
