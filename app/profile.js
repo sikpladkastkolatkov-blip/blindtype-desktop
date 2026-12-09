@@ -7,49 +7,95 @@ const Profile = (() => {
   
   const ensure = () => { data.frames = data.frames || {}; data.banners = data.banners || {}; data.quests = data.quests || {}; data.flags = data.flags || {}; data.flags.sounds = data.flags.sounds || {}; };
 
-  // ---------- рисунки рамок (SVG, viewBox -64..64, аватар внутри круга радиуса ~48) ----------
-  const around = (n, r, fn, off = 0) => Array.from({length: n}, (_, i) => { const a = off + i * 2 * Math.PI / n; return fn(Math.cos(a) * r, Math.sin(a) * r, a * 180 / Math.PI, i); }).join("");
-  const ring = (r, w, stroke, extra = "") => `<circle r="${r}" fill="none" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
-  const outward = (x, y, deg) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(deg + 90).toFixed(1)})`;
-  const flake = (x, y, s, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})" stroke="${c}" stroke-width="1.4" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<path d="M0 -5V5" transform="rotate(${a})"/>`).join("")}<circle r="1.3" fill="${c}" stroke="none"/></g>`;
+  // ---------- рамки (SVG, viewBox -64..64; аватар занимает круг радиусом 48; анимация через SMIL) ----------
+  let UID = 0;
+  const n1 = (n) => Math.round(n * 10) / 10;
+  const pt = (r, deg) => { const a = deg * Math.PI / 180; return [n1(Math.cos(a) * r), n1(Math.sin(a) * r)]; };
+  const arc = (r, a0, a1) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M${x0} ${y0}A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  const glowS = (c, r = 3) => `style="filter:drop-shadow(0 0 ${r}px ${c})"`;
+  const spin = (sec, dir = 1) => `<animateTransform attributeName="transform" type="rotate" from="0" to="${360 * dir}" dur="${sec}s" repeatCount="indefinite"/>`;
+  const blink = (vals, dur, begin = 0) => `<animate attributeName="opacity" values="${vals}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+  const spark = (x, y, s, c, begin = 0, dur = 2.4) => `<g transform="translate(${x} ${y})"><path d="M0 -${s}Q.7 -.7 ${s} 0Q.7 .7 0 ${s}Q-.7 .7 -${s} 0Q-.7 -.7 0 -${s}z" fill="${c}" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values=".3;1;.3" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></path></g>`;
+  const flake = (x, y, s, c, op = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="${op}">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0 -6V6M0 -3.6l-2.2 -1.7M0 -3.6l2.2 -1.7M0 3.6l-2.2 1.7M0 3.6l2.2 1.7"/>`).join("")}</g>`;
+  const around = (n, r, fn, off = -90) => Array.from({length: n}, (_, i) => { const d = off + i * 360 / n, [x, y] = pt(r, d); return fn(x, y, d, i); }).join("");
+  const star5 = (R, r) => Array.from({length: 10}, (_, i) => { const [x, y] = pt(i % 2 ? r : R, -90 + i * 36); return x + "," + y; }).join(" ");
+  const lin = (id, c0, c1, c2) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c0}"/>${c2 ? `<stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>` : `<stop offset="1" stop-color="${c1}"/>`}</linearGradient>`;
+
   const FRAMES = {
-    thorns: {name: "Шипы SNEIS", how: "Есть у всех", svg: () =>
-      ring(50.5, 3, "#3a2160") + ring(50.5, 1.2, "#b57cff", 'opacity=".9"') +
-      around(16, 51, (x, y, d, i) => `<path d="M-4.200 0L0 ${i % 2 ? -11 : -15}L4.200 0z" transform="${outward(x, y, d)}" fill="#b57cff"/>`)},
-    snow: {name: "Снежинки", how: "Квест «Снежный старт»", svg: () =>
-      `<circle r="51" fill="none" stroke="#bfe6ff" stroke-opacity=".25" stroke-width="9"/>` + ring(50.5, 2.4, "#d8f1ff") +
-      around(10, 53, (x, y, d, i) => flake(x * 1.03, y * 1.03, i % 2 ? .95 : 1.35, "#ffffff"), 0.2)},
-    lights: {name: "Гирлянда", how: "Квест «Огни гирлянды»", cls: "tw", svg: () =>
-      ring(51, 1.6, "#1d5a3a") + around(20, 51, (x, y, d, i) => { const c = ["#ff4b5c", "#ffd45a", "#4bb3ff", "#5dffa0"][i % 4]; return `<circle class="bulb" style="animation-delay:${(i % 5) * .25}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.300" fill="${c}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${c}" opacity=".18"/>`; })},
-    baubles: {name: "Ёлочные шары", how: "Квест «Ёлочные шары»", svg: () =>
-      ring(51, 1.8, "#e8c872") + around(7, 53, (x, y, d, i) => { const c = ["#e63950", "#3b82f6", "#f2c35a"][i % 3]; return `<g><path d="M${x.toFixed(1)} ${(y - 5.500).toFixed(1)}v-2.500" stroke="#e8c872" stroke-width="1"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${c}"/><circle cx="${(x - 1.800).toFixed(1)}" cy="${(y - 1.800).toFixed(1)}" r="1.700" fill="#fff" opacity=".7"/></g>`; }, 0.4)},
-    wreath: {name: "Новогодний венок", how: "Квест «Новогодняя ночь»", svg: () =>
-      ring(50, 3, "#1c5a30") + around(26, 51, (x, y, d, i) => `<ellipse rx="8" ry="3.800" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(d + 90 + (i % 2 ? 28 : -28)).toFixed(1)})" fill="${i % 2 ? "#2f8f4d" : "#237a3f"}"/>`) +
-      around(9, 52, (x, y, d, i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#e63950"/><circle cx="${(x - .8).toFixed(1)}" cy="${(y - .8).toFixed(1)}" r=".8" fill="#fff" opacity=".7"/>`, 0.3) +
-      `<path d="M-9 -52l9 7 9 -7-4 11h-10z" fill="#e63950" transform="translate(0 -4)"/>`},
+    thorns: {name: "Шипы SNEIS", how: "Есть у всех", svg: (u) => {
+      let t = ""; for (let i = 0; i < 18; i++) { const L = i % 2 ? 9 : 15, [x, y] = pt(50, i * 20 - 90); t += `<path transform="translate(${x} ${y}) rotate(${i * 20 + 14})" d="M-3.4 0Q-.8 ${-L * .55} 2.4 ${-L}Q2.7 ${-L * .4} 3.4 0z" fill="url(#th${u})"/>`; }
+      return `<defs>${lin("th" + u, "#e6d0ff", "#7a3cf0")}</defs>` +
+        `<circle r="51" fill="none" stroke="#8f4dff" stroke-width="7" opacity=".25">${blink(".15;.45;.15", 3)}</circle>` +
+        `<circle r="50" fill="none" stroke="#1c0b36" stroke-width="4.6"/><circle r="50" fill="none" stroke="#b57cff" stroke-width="1.3" ${glowS("#8f4dff", 3)}/>` +
+        `<g ${glowS("#a066ff", 3)}>${t}</g>` +
+        `<circle r="58" fill="none" stroke="#c9a2ff" stroke-width="1.4" stroke-dasharray="1.5 7" opacity=".55"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="30s" repeatCount="indefinite"/></circle>`;
+    }},
+    snow: {name: "Метель", how: "Квест «Снежный старт»", svg: () =>
+      `<circle r="52" fill="none" stroke="#bfe6ff" stroke-width="6" opacity=".18">${blink(".1;.3;.1", 3.4)}</circle>` +
+      `<circle r="50" fill="none" stroke="#e4f6ff" stroke-width="2.2" ${glowS("#7fd0ff", 4)}/><circle r="47" fill="none" stroke="#cfeeff" stroke-width="1" opacity=".4"/>` +
+      around(8, 56, (x, y, d, i) => flake(x, y, i % 2 ? .8 : 1.15, "#ffffff", .95), -80) +
+      `<g>${spin(40)}${around(12, 59, (x, y, d, i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 1.5}" fill="#dff4ff" opacity=".3">${blink(".1;1;.1", 2.2, i * .3)}</circle>`)}</g>` +
+      spark(-30, -44, 4, "#fff", .2) + spark(36, -38, 3.4, "#cfeeff", 1.1) + spark(0, 56, 3.6, "#fff", 1.8)},
+    lights: {name: "Гирлянда", how: "Квест «Огни гирлянды»", svg: () => {
+      const col = ["#ff4b5c", "#ffd45a", "#4bb3ff", "#5dffa0"], rr = (a) => 51 + 3 * Math.sin(a * Math.PI / 180 * 9);
+      let w = "M"; for (let a = 0; a <= 360; a += 4) { const [x, y] = pt(rr(a), a); w += (a ? "L" : "") + x + " " + y; }
+      return `<path d="${w}Z" fill="none" stroke="#0e3a24" stroke-width="2.4"/><path d="${w}Z" fill="none" stroke="#2f9d5c" stroke-width="1"/>` +
+        around(16, 0, (x, y, d, i) => { const a = d + 90, [bx, by] = pt(rr(a), a), c = col[i % 4]; return `<g transform="translate(${bx} ${by}) rotate(${a + 90}) scale(1.3)"><g>${blink("1;.3;1", 1.8, (i % 2) * .9)}<circle cy="-5.5" r="6.4" fill="${c}" opacity=".28"/><g ${glowS(c, 2)}><rect x="-1.5" y="-2.4" width="3" height="2.6" rx=".6" fill="#2d2f36"/><ellipse cy="-5.8" rx="2.9" ry="4.1" fill="${c}"/><ellipse cx="-.9" cy="-7" rx=".8" ry="1.4" fill="#fff" opacity=".7"/></g></g></g>`; }, 0);
+    }},
+    baubles: {name: "Ёлочные шары", how: "Квест «Ёлочные шары»", svg: (u) => {
+      const cols = [["#ff8a98", "#e63950", "#7a1020"], ["#9cc8ff", "#3b82f6", "#143a82"], ["#fff0b0", "#e8b94a", "#8a5c12"], ["#9ff0c0", "#2fae6a", "#0d5a30"]];
+      const defs = cols.map((c, k) => `<radialGradient id="bb${u}${k}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join("");
+      return `<defs>${defs}</defs><circle r="50" fill="none" stroke="#f2c35a" stroke-width="2.8" stroke-dasharray="3 2" ${glowS("#f2c35a", 3)}/><circle r="50" fill="none" stroke="#fff2b8" stroke-width=".8" opacity=".7"/>` +
+        around(8, 51, (x, y, d, i) => { const R = i % 3 === 0 ? 6.4 : 5.2, k = i % 4; return `<g transform="translate(${x} ${y}) rotate(${d + 90})"><g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="${3 + (i % 3) * .5}s" begin="${i * .3}s" repeatCount="indefinite"/><rect x="-1.6" y="${-3.6}" width="3.2" height="3" rx=".6" fill="#e8c872"/><circle cy="${-3.8 - R}" r="${R}" fill="url(#bb${u}${k})" ${glowS(cols[k][1], 2)}/><path d="M${-R + .6} ${-3.8 - R + 1}Q0 ${-3.8 - R + 3.2} ${R - .6} ${-3.8 - R + 1}" fill="none" stroke="#f6e3a0" stroke-width=".9" opacity=".8"/><ellipse cx="${-R * .35}" cy="${-3.8 - R * 1.35}" rx="1.5" ry="1" fill="#fff" opacity=".75"/></g></g>`; }, -80) +
+        spark(0, -58, 4, "#fff6c8", 0) + spark(-44, 38, 3.4, "#fff6c8", 1.2) + spark(44, 36, 3.4, "#fff6c8", 2);
+    }},
+    wreath: {name: "Новогодний венок", how: "Квест «Новогодняя ночь»", svg: () => {
+      let l = ""; const sh = ["#175a30", "#1f6b3a", "#2c8a4a"], sh2 = ["#2f9a52", "#3aa15c", "#46b56a"];
+      l += around(40, 50, (x, y, d, i) => `<ellipse rx="10" ry="4.6" transform="translate(${x} ${y}) rotate(${d + 90 + (i % 2 ? 32 : -32)})" fill="${sh[i % 3]}"/>`, 0);
+      l += around(36, 53, (x, y, d, i) => `<ellipse rx="8" ry="3.4" transform="translate(${x} ${y}) rotate(${d + 90 + (i % 2 ? -34 : 34)})" fill="${sh2[i % 3]}"/><path d="M0 0" />`, 6);
+      const berries = around(9, 51, (x, y, d, i) => `<g transform="translate(${x} ${y})"><circle cx="-2" cy="1" r="2.6" fill="#e63950"/><circle cx="2.2" cy="1.4" r="2.6" fill="#d12a42"/><circle cx="0" cy="-2" r="2.6" fill="#ee4a60"/><circle cx="-.8" cy="-2.8" r=".8" fill="#fff" opacity=".8"/></g>`, 20);
+      const lights = around(8, 54, (x, y, d, i) => `<g>${blink("1;.35;1", 1.6, (i % 2) * .8)}<circle cx="${x}" cy="${y}" r="4.2" fill="#ffd45a" opacity=".3"/><circle cx="${x}" cy="${y}" r="1.7" fill="#fff3b0" ${glowS("#ffcf4a", 2)}/></g>`, 10);
+      const bow = `<g transform="translate(0 -52)"><path d="M0 0C-6 -10 -19 -9 -17 0C-15 8 -5 5 0 0z" fill="#d92f45" stroke="#8e1426" stroke-width=".8"/><path d="M0 0C6 -10 19 -9 17 0C15 8 5 5 0 0z" fill="#d92f45" stroke="#8e1426" stroke-width=".8"/><path d="M-2 2L-9 15L-4.5 12.5L-1 16z" fill="#b8213a"/><path d="M2 2L9 15L4.5 12.5L1 16z" fill="#b8213a"/><circle r="3.6" fill="#ee4a60" stroke="#8e1426" stroke-width=".8"/></g>`;
+      return l + berries + lights + bow;
+    }},
+    star: {name: "Рождественская звезда", how: "Квест «Мастер зимы»", svg: (u) =>
+      `<defs>${lin("st" + u, "#fff6c0", "#f0b93a", "#b87a14")}</defs><circle r="51" fill="none" stroke="#ffd45a" stroke-width="7" opacity=".2">${blink(".12;.38;.12", 2.6)}</circle>` +
+      `<circle r="50" fill="none" stroke="url(#st${u})" stroke-width="3" ${glowS("#ffcf4a", 4)}/><circle r="47" fill="none" stroke="#ffe9a0" stroke-width=".7" opacity=".5"/>` +
+      `<g transform="translate(0 -55)"><g>${`<animateTransform attributeName="transform" type="scale" values="1;1.14;1" dur="2.6s" repeatCount="indefinite"/>`}${around(8, 0, () => "")}${Array.from({length: 8}, (_, i) => { const [a, b] = pt(11, i * 45), [c, d] = pt(17, i * 45); return `<path d="M${a} ${b}L${c} ${d}" stroke="#fff3b0" stroke-width="1" stroke-linecap="round" opacity=".7"/>`; }).join("")}<polygon points="${star5(10, 4.4)}" fill="url(#st${u})" stroke="#fff6c8" stroke-width=".8" stroke-linejoin="round" ${glowS("#ffd45a", 4)}/></g></g>` +
+      `<g>${spin(32)}${around(7, 58, (x, y, d, i) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#ffe08a" opacity=".8">${blink(".2;1;.2", 2, i * .35)}</circle>`)}</g>` +
+      spark(-40, -30, 4, "#fff", .3) + spark(42, -26, 3.6, "#ffe9a0", 1.2) + spark(-46, 24, 3.4, "#ffe9a0", 2) + spark(40, 42, 4, "#fff", .8)},
     beta: {name: "Бета-тестер", how: "Квест «Первопроходец»", svg: () =>
-      ring(50.5, 2.6, "#35e08a", 'stroke-dasharray="7 4"') + ring(46.500, 1, "#35e08a", 'opacity=".5"') +
-      around(4, 51, (x, y) => `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" rx="2" fill="#0d1f17" stroke="#35e08a" stroke-width="1.600"/>`) +
-      `<text x="0" y="-47.500" text-anchor="middle" font-size="9" font-weight="800" fill="#35e08a" font-family="Segoe UI,Arial">&#946;</text>`},
-    polyglot: {name: "Полиглот", how: "Квест «Полиглот»", svg: () =>
-      `<path d="M0 -50.500A50.500 50.500 0 0 0 0 50.500" fill="none" stroke="#ff5b6e" stroke-width="3.200"/><path d="M0 -50.500A50.500 50.500 0 0 1 0 50.500" fill="none" stroke="#4aa8ff" stroke-width="3.200"/>` +
-      `<circle cx="-50.500" cy="0" r="7" fill="#1b1d25" stroke="#ff5b6e" stroke-width="1.600"/><text x="-50.500" y="3.400" text-anchor="middle" font-size="9" font-weight="800" fill="#ff8a98" font-family="Segoe UI,Arial">Я</text>` +
-      `<circle cx="50.500" cy="0" r="7" fill="#1b1d25" stroke="#4aa8ff" stroke-width="1.600"/><text x="50.500" y="3.400" text-anchor="middle" font-size="9" font-weight="800" fill="#8cc6ff" font-family="Segoe UI,Arial">A</text>`},
+      `<circle r="50" fill="none" stroke="#0f3d28" stroke-width="4.4"/><circle r="50" fill="none" stroke="#35e08a" stroke-width="1.4" ${glowS("#35e08a", 3)} opacity=".9"/>` +
+      `<g ${glowS("#35e08a", 3)}>${spin(3.6)}${[[-72, -50, .12], [-50, -28, .25], [-28, -10, .5], [-10, 0, .95]].map(([a, b, o]) => `<path d="${arc(50, a, b)}" fill="none" stroke="#35e08a" stroke-width="4" opacity="${o}"/>`).join("")}<circle cx="50" cy="0" r="2.8" fill="#c8ffe0"/></g>` +
+      `<circle r="57" fill="none" stroke="#35e08a" stroke-width="1.4" stroke-dasharray="1.5 4.5" opacity=".5"><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="25s" repeatCount="indefinite"/></circle>` +
+      [45, 135, 225, 315].map(a => `<path d="${arc(55, a - 9, a + 9)}" fill="none" stroke="#7dffbc" stroke-width="2" stroke-linecap="round" opacity=".8"/>`).join("") +
+      `<g transform="translate(0 -57)" ${glowS("#35e08a", 2)}><rect x="-12" y="-5.6" width="24" height="11" rx="3" fill="#06180f" stroke="#35e08a" stroke-width="1.2"/><text y="2.6" text-anchor="middle" font-size="7.4" font-weight="800" fill="#7dffbc" font-family="Segoe UI,Arial,sans-serif" letter-spacing=".5">BETA</text></g>`},
     clock: {name: "Хронометр", how: "Квест «Минутный забег»", svg: () =>
-      ring(51, 2, "#f2a33a") + around(60, 48, (x, y, d, i) => `<path d="M0 0v${i % 5 ? 3 : 6}" stroke="${i % 5 ? "#c98a2b" : "#ffd27a"}" stroke-width="${i % 5 ? 1 : 1.800}" transform="translate(${(x * 1.07).toFixed(1)} ${(y * 1.07).toFixed(1)}) rotate(${(d + 90).toFixed(1)})"/>`, -Math.PI / 2) +
-      `<path d="M0 -58l0 -3" stroke="#ff6b3a" stroke-width="3" stroke-linecap="round"/>`},
+      `<circle r="52" fill="none" stroke="#ff6a1a" stroke-width="6" opacity=".2">${blink(".12;.34;.12", 2.4)}</circle>` +
+      `<circle r="50" fill="none" stroke="#ffb13a" stroke-width="3.2" ${glowS("#ff8a1f", 5)}/><path d="${arc(50, 195, 290)}" fill="none" stroke="#fff0c8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>` +
+      Array.from({length: 60}, (_, i) => { const L = i % 5 ? 2.6 : 5.4, [x0, y0] = pt(55, i * 6 - 90), [x1, y1] = pt(55 + L, i * 6 - 90); return `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="${i % 5 ? "#c98a2b" : "#ffd27a"}" stroke-width="${i % 5 ? .9 : 1.7}" stroke-linecap="round"/>`; }).join("") +
+      `<g ${glowS("#ff7a2a", 3)}>${spin(6)}${[[-70, -45, .12], [-45, -22, .3], [-22, -6, .6]].map(([a, b, o]) => `<path d="${arc(50, a, b)}" fill="none" stroke="#ffcf6a" stroke-width="5" opacity="${o}"/>`).join("")}<path d="M46 0L61 0" stroke="#ff5a1f" stroke-width="2.2" stroke-linecap="round"/><circle cx="61" r="2" fill="#ffe0a0"/></g>`},
+    polyglot: {name: "Полиглот", how: "Квест «Полиглот»", svg: () =>
+      `<circle r="46.6" fill="none" stroke="#fff" stroke-width="1" opacity=".15"/>` +
+      `<g>${spin(14)}<path d="${arc(50, 90, 270)}" fill="none" stroke="#ff5b8a" stroke-width="9" opacity=".2"/><path d="${arc(50, -90, 90)}" fill="none" stroke="#4aa8ff" stroke-width="9" opacity=".2"/><path d="${arc(50, 90, 270)}" fill="none" stroke="#ff5b8a" stroke-width="3.6" stroke-linecap="round" ${glowS("#ff3d7a", 4)}/><path d="${arc(50, -90, 90)}" fill="none" stroke="#4aa8ff" stroke-width="3.6" stroke-linecap="round" ${glowS("#2f8cff", 4)}/><circle cx="0" cy="50" r="2.6" fill="#fff0f6"/><circle cx="0" cy="-50" r="2.6" fill="#eaf4ff"/></g>` +
+      `<g transform="translate(-40 -40)"><circle r="7" fill="#1b1d25" stroke="#ff5b8a" stroke-width="1.6" ${glowS("#ff3d7a", 2)}/><text y="3.4" text-anchor="middle" font-size="9" font-weight="800" fill="#ff9ab8" font-family="Segoe UI,Arial,sans-serif">Я</text></g>` +
+      `<g transform="translate(40 -40)"><circle r="7" fill="#1b1d25" stroke="#4aa8ff" stroke-width="1.6" ${glowS("#2f8cff", 2)}/><text y="3.4" text-anchor="middle" font-size="9" font-weight="800" fill="#9cceff" font-family="Segoe UI,Arial,sans-serif">A</text></g>`},
     waves: {name: "Звуковая волна", how: "Квест «Звукорежиссёр»", svg: () =>
-      around(48, 49.500, (x, y, d, i) => { const h = 4 + Math.abs(Math.sin(i * 1.7) * 6 + Math.cos(i * .6) * 5); const c = i % 2 ? "#48e0ff" : "#ff5fd0"; return `<path d="M0 0v${h.toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(d - 90).toFixed(1)})"/>`; }) + ring(49, 1, "#8f7bff", 'opacity=".6"')},
-    golden: {name: "Золотой тестер", how: "Квест «Золотой тестер»", cls: "tw", svg: () =>
-      ring(51, 4, "#c8932a") + ring(51, 1.600, "#ffe08a") + ring(47, .8, "#ffe08a", 'opacity=".6"') +
-      around(8, 53, (x, y, d, i) => `<path class="bulb" style="animation-delay:${(i % 4) * .3}s" d="M0 -6L1.800 -1.800L6 0L1.800 1.800L0 6L-1.800 1.800L-6 0L-1.800 -1.800z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 11})" fill="#fff1b8"/>`, 0.2)}
+      `<circle r="47.4" fill="none" stroke="#8f7bff" stroke-width="1" opacity=".5"/><g ${glowS("rgba(120,220,255,.7)", 3)}>` +
+      Array.from({length: 40}, (_, i) => { const a = i * 9, h = (k) => n1(3.5 + Math.abs(Math.sin(i * 1.7 + k) * 5.5 + Math.cos(i * .6 + k * 2) * 4)), v = [h(0), h(1.3), h(2.6), h(0)], c = `hsl(${Math.round(190 + 130 * Math.abs(Math.sin(i / 40 * Math.PI)))} 90% 62%)`; return `<rect transform="rotate(${a})" x="49" y="-1.1" width="${v[0]}" height="2.2" rx="1.1" fill="${c}"><animate attributeName="width" values="${v.join(";")}" dur="${(1.1 + (i % 5) * .17).toFixed(2)}s" repeatCount="indefinite"/></rect>`; }).join("") + `</g>`},
+    golden: {name: "Золотой тестер", how: "Квест «Золотой тестер»", svg: (u) => {
+      const hx = (R) => Array.from({length: 6}, (_, i) => pt(R, -90 + i * 60).join(",")).join(" "), path = "M" + Array.from({length: 6}, (_, i) => pt(57, -90 + i * 60).join(" ")).join("L") + "Z";
+      return `<defs>${lin("gd" + u, "#fff1b0", "#d6a13a", "#8a5a12")}</defs><polygon points="${hx(57)}" fill="none" stroke="#ffd45a" stroke-width="10" stroke-linejoin="round" opacity=".2">${blink(".12;.38;.12", 2.8)}</polygon>` +
+        `<polygon points="${hx(57)}" fill="none" stroke="url(#gd${u})" stroke-width="5" stroke-linejoin="round" ${glowS("#ffcf4a", 3)}/><polygon points="${hx(54.6)}" fill="none" stroke="#5a3a08" stroke-width="1" opacity=".8"/><polygon points="${hx(59.2)}" fill="none" stroke="#fff0b0" stroke-width=".8" opacity=".7" stroke-linejoin="round"/>` +
+        around(6, 57, (x, y) => `<circle cx="${x}" cy="${y}" r="2.7" fill="#fff6c8" stroke="#a8741a" stroke-width="1" ${glowS("#ffd45a", 2)}/>`) +
+        `<g><animateMotion dur="5s" repeatCount="indefinite" path="${path}"/>${spark(0, 0, 6, "#fff", 0, 1.6)}</g>` + spark(-48, -34, 3.6, "#fff6c8", .4) + spark(50, 30, 3.6, "#fff6c8", 1.6);
+    }},
+    brush: {name: "Радужное кольцо", how: "Квест «Свой стиль»", svg: () =>
+      `<g ${glowS("rgba(255,255,255,.4)", 4)}>${spin(8)}${Array.from({length: 72}, (_, i) => `<path d="${arc(50, i * 5, i * 5 + 5.8)}" fill="none" stroke="hsl(${i * 5} 90% 62%)" stroke-width="4"/>`).join("")}</g>` +
+      `<circle r="46" fill="none" stroke="#fff" stroke-width="1" opacity=".14"/><circle r="57" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="1 7" opacity=".6"><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="12s" repeatCount="indefinite"/></circle>` +
+      spark(-42, -36, 3.6, "#fff", .2) + spark(44, 34, 3.6, "#fff", 1.4) + spark(-6, 58, 3, "#fff", 2.2)}
   };
-  FRAMES.star = {name: "Рождественская звезда", how: "Квест «Мастер зимы»", cls: "tw", svg: () =>
-      ring(51, 2, "#ffd45a") + `<path class="bulb" d="M0 -64l4 9h10l-8 6 3 10-9-6-9 6 3-10-8-6h10z" fill="#ffd45a" transform="translate(0 4) scale(.9)"/>` +
-      around(12, 51, (x, y, d, i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 2 ? 1.600 : 2.600}" fill="#fff4c2"/>`, 0.1)};
-  FRAMES.brush = {name: "Радужное кольцо", how: "Квест «Свой стиль»", svg: () =>
-      around(36, 50.500, (x, y, d, i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.200" fill="hsl(${i * 10} 90% 62%)"/>`)};
-  const frameSVG = (id) => FRAMES[id] ? `<svg class="av-frame ${FRAMES[id].cls || ""}" viewBox="-64 -64 128 128" aria-hidden="true">${FRAMES[id].svg()}</svg>` : "";
+  const frameSVG = (id) => FRAMES[id] ? `<svg class="av-frame" viewBox="-64 -64 128 128" aria-hidden="true">${FRAMES[id].svg(++UID)}</svg>` : "";
 
   // ---------- баннеры (SVG 1200x300) ----------
   function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -205,5 +251,5 @@ const Profile = (() => {
     ensure(); if (!data.flags.sounds[type]) { data.flags.sounds[type] = 1; saveData(); check(); }
   }
   init();
-  return {render, check, paintTop, noteSound, frameSVG, questsDone, showUser};
+  return {FRAMES_FOR_TEST: () => FRAMES, render, check, paintTop, noteSound, frameSVG, questsDone, showUser};
 })();
