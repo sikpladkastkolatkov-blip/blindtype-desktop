@@ -542,6 +542,7 @@ function finish() {
   const fresh = checkAchievements();
   $("finalSpeed").textContent = Math.round(m.speed / 5); $("finalAccuracy").textContent = m.accuracy + "%";
   $("finalTime").textContent = formatTime(m.elapsed); $("finalErrors").textContent = m.errors;
+  if (settings.layout === "en") t.enEx = (t.enEx || 0) + 1;
   if (exMode === "timed") { t.timed = (t.timed || 0) + 1; t.timedBest = Math.max(t.timedBest || 0, m.speed); }
   const weak = weakLetters(3);
   let extra = exMode === "timed" ? `<p>Лучший результат за минуту: <b>${Math.round((t.timedBest || 0) / 5)} слов/мин</b></p>` : "";
@@ -554,6 +555,7 @@ function finish() {
   $("againBtn").focus();
   markWeakKeys(); renderWeakStrip(); renderStreak();
   if (typeof Online !== "undefined") Online.afterExercise(exMode, m);
+  if (typeof Profile !== "undefined") Profile.check();
   if (celebrate) showStreakCelebration(celebrate);
 }
 function restart() {
@@ -609,7 +611,7 @@ function showView(name) {
   currentView = name;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "view-" + name));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
-  if (name === "stats") renderStats();
+  if (name === "profile" && typeof Profile !== "undefined") Profile.render();
   if (name === "achievements") renderAchievements();
   if (name === "leaders" && typeof Online !== "undefined") Online.renderLeaders();
   if (name === "train") { applyKeyboardVisibility(); requestAnimationFrame(layoutHands); }
@@ -662,6 +664,7 @@ function bindSettings() {
       if (key === "words" && prev !== settings[key]) restart();
       if (key === "layout") setLayout(settings.layout);
       if (key === "soundType" || (key === "soundKey" && settings.soundKey)) playKeySound();
+      if (key === "soundType" && typeof Profile !== "undefined") Profile.noteSound(settings.soundType);
     });
   });
 }
@@ -690,7 +693,7 @@ $("trainWeakBtn").addEventListener("click", () => { settings.mode = "weak"; save
 $("fullscreenBtn").addEventListener("click", () => window.desktop?.toggleFullscreen?.());
 $("resetBtn").addEventListener("click", () => {
   if (!confirm("Удалить всю статистику, достижения и прогресс дня? Это нельзя отменить.")) return;
-  data = defaultData(); saveData(); restart(); renderStats(); renderAchievements(); renderStreak(); toast("Прогресс сброшен");
+  data = defaultData(); saveData(); restart(); renderStats(); renderAchievements(); renderStreak(); if (typeof Profile !== "undefined") Profile.render(); toast("Прогресс сброшен");
 });
 $("minimizeBtn").addEventListener("click", () => window.desktop?.minimize());
 $("maximizeBtn").addEventListener("click", () => window.desktop?.toggleMaximize());

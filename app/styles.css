@@ -319,3 +319,63 @@ body.mac .brand{padding-top:42px}
 .profile-btn.on::after{content:"";position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:#3ddc84;border:2px solid #141821}
 .profile-btn{margin-left:auto}
 .profile-btn+.window-actions{margin-left:0}
+
+/* ===== Профиль ===== */
+.pf-hero{position:relative;margin-bottom:16px}
+.pf-banner{height:190px;border-radius:16px;background:#10303a center/cover no-repeat;border:1px solid var(--line)}
+.pf-edit{position:absolute;top:12px;right:12px;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,18,.55);color:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;backdrop-filter:blur(6px)}
+.pf-edit:hover{background:rgba(10,12,18,.8)}
+.pf-head{display:flex;align-items:flex-end;gap:18px;padding:0 20px;margin-top:-58px;position:relative}
+.pf-avatar{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;flex:none}
+.pf-cam{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-style:normal;font-size:11px;background:rgba(10,12,18,.75);color:#fff;border-radius:8px;padding:2px 8px;opacity:0;transition:opacity .15s}
+.pf-avatar:hover .pf-cam,.pf-avatar:focus-visible .pf-cam{opacity:1}
+.pf-id{flex:1;min-width:0;padding-bottom:6px}
+.pf-id h1{margin:0 0 6px;font-size:26px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.pf-sub{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.pf-head .secondary-btn{margin-bottom:8px}
+.av{position:relative;width:var(--s);height:var(--s);flex:none}
+.av-img{position:absolute;inset:12.5%;border-radius:50%;background:var(--panel2) center/cover no-repeat}
+.av-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.av.sm{--s:56px!important}
+.av-frame.tw .bulb{animation:bulb 1.6s ease-in-out infinite}
+@keyframes bulb{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.av-frame.tw .bulb{animation:none}}
+.pf-cols{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+.pf-side{display:flex;flex-direction:column;gap:14px}
+.pf-side .panel h2{margin-top:0}
+.pf-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-m{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.pf-m b{font-size:20px}.pf-m span{font-size:12px;color:var(--muted)}
+.pf-frgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.pf-fr{border:2px solid transparent;border-radius:12px;background:var(--panel2);padding:4px;cursor:pointer;display:flex;justify-content:center}
+.pf-fr .av{--s:44px!important}
+.pf-fr.on{border-color:var(--accent)}
+.pf-fr.lock,.pf-card.lock .av{filter:grayscale(1);opacity:.4}
+.pf-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.pf-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:inherit;padding:8px 14px;cursor:pointer}
+.pf-tabs button.on{color:var(--text);border-color:var(--accent)}
+.pf-pane .top-actions{margin-bottom:12px}
+.q-group{margin-bottom:22px}
+.q-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.q-head h3{margin:0}
+.quest{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px}
+.quest.ok{border-color:var(--green)}
+.q-ico{font-size:28px;text-align:center}
+.q-body h4{margin:0 0 2px}.q-body h4 em{font-style:normal;font-size:12px;color:var(--green);margin-left:6px}.q-body h4 em.off{color:var(--muted)}
+.q-body p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.q-bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}.q-bar i{display:block;height:100%;background:var(--accent)}
+.quest.ok .q-bar i{background:var(--green)}
+.q-body small{font-size:12px;color:var(--muted)}
+.q-rew{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);width:170px}
+.q-ban{width:56px;height:30px;border-radius:6px;background:center/cover}
+.pf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.pf-card{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pf-card div{flex:1;min-width:0}.pf-card h4{margin:0}.pf-card p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.pf-actions-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pf-banners{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pf-bn{height:84px;border-radius:12px;border:2px solid transparent;background-size:cover;background-position:center;position:relative;cursor:pointer;color:#fff;text-align:left;font:inherit;overflow:hidden}
+.pf-bn.on{border-color:var(--accent)}
+.pf-bn span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:13px}
+.pf-bn small{display:block;font-size:11px;opacity:.8}
+.pf-bn.lock{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+@media (max-width:900px){.pf-cols{grid-template-columns:1fr}}

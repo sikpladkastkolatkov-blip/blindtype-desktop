@@ -85,6 +85,9 @@ const Online = (() => {
     out.goalDays = {...(b.goalDays || {}), ...(a.goalDays || {})};
     out.restored = {...(b.restored || {}), ...(a.restored || {})};
     out.ach = {...(b.ach || {}), ...(a.ach || {})};
+    for (const k of ["frames", "banners", "quests"]) out[k] = {...(b[k] || {}), ...(a[k] || {})};
+    out.flags = {...(b.flags || {}), ...(a.flags || {}), sounds: {...((b.flags || {}).sounds || {}), ...((a.flags || {}).sounds || {})}};
+    out.profile = {...(b.profile || {}), ...(a.profile || {})};
     const lr = [a.lastRestore, b.lastRestore].filter(Boolean).sort();
     if (lr.length) out.lastRestore = lr[lr.length - 1];
     return out;
@@ -102,7 +105,7 @@ const Online = (() => {
       body: {user_id: session.uid, data, updated_at: new Date().toISOString()}});
   }
   function refreshUi() {
-    try { saveData(); updateGoal(); renderStreak(); if (currentView === "stats") renderStats(); if (currentView === "achievements") renderAchievements(); } catch (e) {}
+    try { saveData(); updateGoal(); renderStreak(); if (currentView === "profile" && typeof Profile !== "undefined") Profile.render(); if (currentView === "achievements") renderAchievements(); if (typeof Profile !== "undefined") { if (!Profile.check() && currentView === "profile") Profile.render(); } } catch (e) {}
   }
   async function sync(manual) {
     if (!session || busy) return;
@@ -193,6 +196,7 @@ const Online = (() => {
       $o("authMail").textContent = session.email || "";
       $o("authSync").textContent = busy ? "Синхронизация…" : lastSync ? "Прогресс сохранён в аккаунте в " + lastSync + "." : "Прогресс сохраняется в аккаунте после каждого упражнения.";
     }
+    if (typeof Profile !== "undefined" && currentView === "profile") Profile.render();
     const st = $o("settingsAccount"); if (st) st.textContent = session ? "Вы вошли как " + (session.nick || session.email) : "Не выполнен вход";
   }
 
@@ -244,5 +248,5 @@ const Online = (() => {
     if (session) { loadNick().catch(() => {}).then(() => { paint(); return sync(false); }); }
   }
   init();
-  return {renderLeaders, afterExercise, mergeData, hasProgress};
+  return {renderLeaders, afterExercise, mergeData, hasProgress, schedulePush, isLogged: () => !!session, nick: () => (session && session.nick) || "", open: openAuth};
 })();
