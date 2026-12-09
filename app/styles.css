@@ -400,3 +400,12 @@ button.pf-banner:hover .pf-edit,button.pf-banner:focus-visible .pf-edit{opacity:
 .pfv-x{position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(10,12,18,.6);color:#fff;font-size:20px;cursor:pointer}
 .pfv-body{padding:0 24px 22px;margin-top:-60px;position:relative}
 .pfv-body h2{margin:8px 0 2px}.pfv-body p{margin:0}
+/* профиль: баннер от края до края с размытием снизу */
+.main-content:has(#view-profile:not(.hidden)){width:100%;padding-top:0}
+#view-profile .pf-hero{margin-bottom:12px}
+#view-profile button.pf-banner{height:260px;border:0;border-radius:0;background-position:center;-webkit-mask-image:linear-gradient(#000 45%,transparent 100%);mask-image:linear-gradient(#000 45%,transparent 100%)}
+#view-profile .pf-head,#view-profile .pf-cols{width:min(1120px,calc(100% - 48px));margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+#view-profile .pf-head{margin-top:-96px}
+#view-profile .pf-edit{top:52px;right:24px}
+#view-profile .pf-cols{padding-bottom:28px}
+@media(max-width:600px){#view-profile .pf-head,#view-profile .pf-cols{width:calc(100% - 24px)}}
