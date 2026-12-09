@@ -95,7 +95,7 @@ const Profile = (() => {
       `<circle r="46" fill="none" stroke="#fff" stroke-width="1" opacity=".14"/><circle r="57" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="1 7" opacity=".6"><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="12s" repeatCount="indefinite"/></circle>` +
       spark(-42, -36, 3.6, "#fff", .2) + spark(44, 34, 3.6, "#fff", 1.4) + spark(-6, 58, 3, "#fff", 2.2)}
   };
-  const frameSVG = (id) => FRAMES[id] ? `<svg class="av-frame" viewBox="-64 -64 128 128" aria-hidden="true">${FRAMES[id].svg(++UID)}</svg>` : "";
+  const frameSVG = (id) => FRAMES[id] ? `<svg class="av-frame" viewBox="-64 -64 128 128" aria-hidden="true"><g transform="scale(.85)">${FRAMES[id].svg(++UID)}</g></svg>` : "";
 
   // ---------- баннеры (SVG 1200x300) ----------
   function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
