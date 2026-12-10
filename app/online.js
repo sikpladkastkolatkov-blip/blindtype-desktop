@@ -109,7 +109,7 @@ const Online = (() => {
     const pr = data.profile || {};
     try {
       const t = await token();
-      await api(`/rest/v1/profiles?id=eq.${session.uid}`, {method: "PATCH", token: t, prefer: "return=minimal", body: {avatar: pr.avatar || null, banner: pr.banner || null, frame: pr.frame === undefined ? "thorns" : pr.frame}});
+      await api(`/rest/v1/profiles?id=eq.${session.uid}`, {method: "PATCH", token: t, prefer: "return=minimal", body: {avatar: pr.avatar || null, banner: pr.banner || null, frame: pr.frame === undefined ? "f24" : pr.frame}});
     } catch (e) { profileErr = e; }
   }
   async function publicProfile(name) {
