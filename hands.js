@@ -31,7 +31,7 @@ for (const [f, chars] of Object.entries(fingerChars)) for (const ch of chars) fi
 const stage = document.querySelector(".keyboard-stage");
 const handsSvg = document.getElementById("hands");
 const SVGNS = "http://www.w3.org/2000/svg";
-const TIP_DY = 14, GAP = 5, REST_K = 0.7, MAX_K = 0.97, MIN_K = 0.34;
+const TH = 0.86, TIP_DY = 14, GAP = 5, REST_K = 0.7, MAX_K = 0.97, MIN_K = 0.34;
 const geo = {}, rest = {}, hand = {}, side = {l:{ox:0,oy:0}, r:{ox:0,oy:0}};
 let stageW = 0, stageH = 0, activeFinger = null, activeChar = null, tapUntil = 0, ready = false;
 
@@ -56,8 +56,11 @@ function buildHands() {
   for (const s of ["l", "r"]) {
     const g = mk("g", {}, handsSvg);
     side[s].tissue = mk("g", {}, g);                       // мягкие ткани (подложка)
-    side[s].palm = mk("ellipse", {}, side[s].tissue);
-    side[s].wrist = mk("rect", {rx: 40}, side[s].tissue);
+    side[s].edges = mk("g", {class: "hand-edge"}, side[s].tissue);   // контур кисти
+    side[s].fills = mk("g", {class: "hand-fill"}, side[s].tissue);   // «плоть»
+    side[s].palmE = mk("ellipse", {}, side[s].edges); side[s].wristE = mk("rect", {rx: 42}, side[s].edges);
+    side[s].palm = mk("ellipse", {}, side[s].fills);
+    side[s].wrist = mk("rect", {rx: 40}, side[s].fills);
     side[s].carpal = mk("g", {}, g);                       // запястье
     side[s].carpals = [[-30,0],[-10,-6],[12,-6],[32,0],[-22,24],[0,22],[22,24]].map(([x, y]) => mk("ellipse", {rx: 12, ry: 10, cx: x, cy: y}, side[s].carpal));
     side[s].forearm = [-24, 6].map(x => mk("rect", {x, y: 50, width: 18, height: 260, rx: 9}, side[s].carpal));
@@ -69,9 +72,12 @@ function buildHands() {
     const g = side[id[0]].layer;
     hand[id] = {
       x: 0, y: 0, ready: false,
-      flesh: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw}, side[id[0]].tissue),
+      medge: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 8}, side[id[0]].edges),
+      edge: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 3}, side[id[0]].edges),
+      mflesh: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH + 5}, side[id[0]].fills),
+      flesh: mk("line", {"stroke-linecap": "round", "stroke-width": f.fw * TH}, side[id[0]].fills),
       meta: makeBone(g), ph: [makeBone(g), makeBone(g), makeBone(g)].slice(0, f.thumb ? 2 : 3),
-      pad: mk("circle", {r: f.fw / 2 - 2}, g)
+      pad: mk("circle", {r: f.fw * TH / 2 - 1.5}, g)
     };
   }
 }
@@ -102,8 +108,10 @@ function layoutHands() {
     rest[th] = {tip: t, K0: {x: t.x + (c - t.x) * 0.2, y: t.y + d}, P0: {x: c + (s === "l" ? 30 : -30), y: side[s].by - 8}};
     const span = Math.abs(tips[ids[3]].x - tips[ids[0]].x);
     side[s].palm.setAttribute("cx", c); side[s].palm.setAttribute("cy", ky + 40);
-    side[s].palm.setAttribute("rx", span / 2 + 30); side[s].palm.setAttribute("ry", 64);
-    side[s].wrist.setAttribute("x", c - 46); side[s].wrist.setAttribute("y", side[s].by); side[s].wrist.setAttribute("width", 92); side[s].wrist.setAttribute("height", 320);
+    side[s].palm.setAttribute("rx", span * 0.38 + 14); side[s].palm.setAttribute("ry", 48);
+    side[s].palmE.setAttribute("cx", c); side[s].palmE.setAttribute("cy", ky + 40); side[s].palmE.setAttribute("rx", span * 0.38 + 17); side[s].palmE.setAttribute("ry", 51);
+    side[s].wristE.setAttribute("x", c - 38); side[s].wristE.setAttribute("y", side[s].by); side[s].wristE.setAttribute("width", 76); side[s].wristE.setAttribute("height", 320);
+    side[s].wrist.setAttribute("x", c - 35); side[s].wrist.setAttribute("y", side[s].by); side[s].wrist.setAttribute("width", 70); side[s].wrist.setAttribute("height", 320);
     side[s].carpals.forEach(e => { e.setAttribute("transform", `translate(${c} ${side[s].by})`); });
     side[s].forearm.forEach(e => { e.setAttribute("transform", `translate(${c} ${side[s].by})`); });
   }
@@ -160,7 +168,7 @@ function handsFrame(now) {
       d = Math.min(f.L * MAX_K, Math.max(f.L * MIN_K, d));            // длина кости не растягивается
       if (isA && now < tapUntil) d *= 0.94;                            // «нажатие»
       const tipX = K.x + ux * d, tipY = K.y + uy * d;
-      const col = isA ? f.color : "var(--bone)", op = isA ? 0.95 : 0.62;
+      const col = isA ? f.color : "var(--bone)", op = isA ? 1 : 0.8;
       const ratios = f.thumb ? [0.56, 1] : [0.46, 0.76, 1], end = d - 6;
       let px = K.x, py = K.y, prev = 0;
       h.ph.forEach((bn, i) => {
@@ -170,8 +178,11 @@ function handsFrame(now) {
       });
       setBone(h.meta, P.x, P.y, K.x, K.y, f.bw + 0.5, f.br + 0.5, col, isA ? 0.8 : 0.5);
       h.flesh.setAttribute("x1", K.x - s.ox); h.flesh.setAttribute("y1", K.y - s.oy); h.flesh.setAttribute("x2", tipX - s.ox); h.flesh.setAttribute("y2", tipY - s.oy);
-      h.flesh.style.stroke = isA ? f.color : "var(--tissue)"; h.flesh.setAttribute("stroke-opacity", isA ? ".4" : "1");
-      h.pad.setAttribute("cx", tipX); h.pad.setAttribute("cy", tipY); h.pad.style.fill = isA ? f.color : "var(--tissue)"; h.pad.setAttribute("fill-opacity", isA ? ".5" : "1");
+      for (const ln of [h.medge, h.mflesh]) { ln.setAttribute("x1", K.x - s.ox); ln.setAttribute("y1", K.y - s.oy); ln.setAttribute("x2", P.x - s.ox); ln.setAttribute("y2", P.y - s.oy); }
+      h.mflesh.style.stroke = "var(--tissue)";
+      for (const [k, v] of [["x1", K.x - s.ox], ["y1", K.y - s.oy], ["x2", tipX - s.ox], ["y2", tipY - s.oy]]) h.edge.setAttribute(k, v);
+      h.flesh.style.stroke = isA ? "color-mix(in srgb, " + f.color + " 38%, var(--tissue))" : "var(--tissue)";
+      h.pad.setAttribute("cx", tipX); h.pad.setAttribute("cy", tipY); h.pad.style.fill = f.color; h.pad.setAttribute("fill-opacity", isA ? ".45" : "0");
     }
   }
   requestAnimationFrame(handsFrame);
