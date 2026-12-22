@@ -2,6 +2,13 @@
 // Ключ ниже публичный: он безопасен, доступ к данным ограничивают правила в базе (supabase/setup.sql).
 const Online = (() => {
   const URL_ = "https://hupdkneptkzjgjeycjzc.supabase.co";
+  // Запасной адрес (прокси) для регионов, где supabase.co заблокирован или тормозит. Пусто = не используется.
+  const PROXY = "";
+  const BASES = PROXY ? [PROXY, URL_] : [URL_];
+  const BKEY = "sneis-base-v1";
+  const CKEY = "sneis-cache-v1";
+  const cacheGet = (k) => { try { return (JSON.parse(localStorage.getItem(CKEY) || "{}"))[k] || null; } catch (e) { return null; } };
+  const cacheSet = (k, v) => { try { const c = JSON.parse(localStorage.getItem(CKEY) || "{}"); c[k] = v; const keys = Object.keys(c); if (keys.length > 40) delete c[keys[0]]; localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} };
   const KEY = "sb_publishable_x5LFU1oOVI3iQEGeEruYlA_4BIQgcYz";
   const SKEY = "sneis-auth-v1";
   const $o = (id) => document.getElementById(id);
@@ -31,9 +38,18 @@ const Online = (() => {
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = "Bearer " + token;
     if (prefer) headers.Prefer = prefer;
-    let res;
-    try { res = await fetch(URL_ + path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)}); }
-    catch (e) { throw new ApiError("network", 0, "network"); }
+    let res, order = BASES.slice();
+    try { const last = localStorage.getItem(BKEY); if (last && order.includes(last)) order = [last, ...order.filter(b => b !== last)]; } catch (e) {}
+    for (const base of order) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), order.length > 1 ? 7000 : 15000);
+      try {
+        res = await fetch(base + path, {method, headers, signal: ctl.signal, body: body === undefined ? undefined : JSON.stringify(body)});
+        clearTimeout(timer);
+        try { localStorage.setItem(BKEY, base); } catch (e) {}
+        break;
+      } catch (e) { clearTimeout(timer); }
+    }
+    if (!res) throw new ApiError("network", 0, "network");
     let json = null;
     try { json = await res.json(); } catch (e) {}
     if (!res.ok) throw new ApiError((json && (json.msg || json.message || json.error_description || json.error)) || "http " + res.status, res.status, json && (json.error_code || json.code));
@@ -113,8 +129,12 @@ const Online = (() => {
     } catch (e) { profileErr = e; }
   }
   async function publicProfile(name) {
-    const r = await api(`/rest/v1/profiles?select=nickname,avatar,banner,frame,stats,created_at&nickname=ilike.${encodeURIComponent(name)}&limit=1`);
-    return r && r[0] ? r[0] : null;
+    const ck = "pf:" + name.toLowerCase();
+    try {
+      const r = await api(`/rest/v1/profiles?select=nickname,avatar,banner,frame,stats,created_at&nickname=ilike.${encodeURIComponent(name)}&limit=1`);
+      if (r && r[0]) cacheSet(ck, r[0]);
+      return r && r[0] ? r[0] : null;
+    } catch (e) { const c = cacheGet(ck); if (c) return c; throw e; }
   }
   function refreshUi() {
     try { saveData(); updateGoal(); renderStreak(); if (currentView === "profile" && typeof Profile !== "undefined") Profile.render(); if (currentView === "achievements") renderAchievements(); if (typeof Profile !== "undefined") { Profile.paintTop(); if (!Profile.check() && currentView === "profile") Profile.render(); } } catch (e) {}
@@ -215,14 +235,21 @@ const Online = (() => {
 
   // ---------- таблица лидеров ----------
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  function drawLeaders(rows, body) {
+    body.innerHTML = rows.length ? rows.map((r, i) => `<tr class="${session && session.nick && r.nickname.toLowerCase() === session.nick.toLowerCase() ? "me" : ""}"><td class="lb-pos">${i + 1}</td><td><button type="button" class="lb-nick" data-nick="${esc(r.nickname)}">${esc(r.nickname)}</button></td><td class="lb-num">${r.wpm}</td><td class="lb-num">${r.accuracy}%</td><td>${new Date(r.created_at).toLocaleDateString("ru-RU")}</td></tr>`).join("")
+        : '<tr><td colspan="5" class="muted-text">Пока никого нет. Пройдите забег на минуту, и вы будете первым.</td></tr>';
+  }
   async function renderLeaders() {
     const body = $o("lbBody"), note = $o("lbNote");
     note.textContent = "Загрузка…";
     try {
       const days = $o("lbPeriod").value === "week" ? 7 : null;
-      const rows = await api("/rest/v1/rpc/leaderboard", {method: "POST", body: {p_layout: $o("lbLayout").value, p_days: days}});
-      body.innerHTML = rows.length ? rows.map((r, i) => `<tr class="${session && session.nick && r.nickname.toLowerCase() === session.nick.toLowerCase() ? "me" : ""}"><td class="lb-pos">${i + 1}</td><td><button type="button" class="lb-nick" data-nick="${esc(r.nickname)}">${esc(r.nickname)}</button></td><td class="lb-num">${r.wpm}</td><td class="lb-num">${r.accuracy}%</td><td>${new Date(r.created_at).toLocaleDateString("ru-RU")}</td></tr>`).join("")
-        : '<tr><td colspan="5" class="muted-text">Пока никого нет. Пройдите забег на минуту, и вы будете первым.</td></tr>';
+      const ck = "lb:" + $o("lbLayout").value + ":" + days, cached = cacheGet(ck);
+      if (cached) drawLeaders(cached, body);
+      let rows;
+      try { rows = await api("/rest/v1/rpc/leaderboard", {method: "POST", body: {p_layout: $o("lbLayout").value, p_days: days}}); cacheSet(ck, rows); }
+      catch (e) { if (cached) { note.textContent = "Нет связи с сервером, показан последний сохранённый список."; return; } throw e; }
+      drawLeaders(rows, body);
       note.textContent = session ? "Вы вошли как " + (session.nick || session.email) + ". Результат забега попадает сюда автоматически." : "Чтобы попасть в таблицу, войдите в аккаунт.";
     } catch (e) { body.innerHTML = ""; note.textContent = human(e); }
   }
