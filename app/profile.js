@@ -194,13 +194,15 @@ const Profile = (() => {
   // ---------- профиль другого игрока ----------
   async function showUser(name) {
     const ov = $p("pfViewOverlay"); ov.classList.remove("hidden");
-    $p("pfvName").textContent = name; $p("pfvAvatar").innerHTML = ""; $p("pfvBanner").style.backgroundImage = bannerBg(null); $p("pfvSub").textContent = "Загрузка…";
+    $p("pfvName").textContent = name; $p("pfvAvatar").innerHTML = ""; $p("pfvStats").innerHTML = ""; $p("pfvBanner").style.backgroundImage = bannerBg(null); $p("pfvSub").textContent = "Загрузка…";
     try {
       const r = await Online.publicProfile(name);
       if (!r) { $p("pfvSub").textContent = "Профиль не найден"; return; }
       $p("pfvName").textContent = r.nickname;
       $p("pfvBanner").style.backgroundImage = bannerBg(r.banner);
       $p("pfvAvatar").innerHTML = avatarHTML(150, FRAMES[r.frame] ? r.frame : "", r.avatar);
+      $p("pfvStats").innerHTML = r.stats ? statCardsHTML(r.stats, "pfvFlame") : '<p class="muted-text">Статистика появится после обновления приложения у игрока.</p>';
+      if (r.stats) paintStatFlame($p("pfvFlame"), r.stats);
       $p("pfvSub").textContent = "На SNEIS с " + new Date(r.created_at).toLocaleDateString("ru-RU", {day: "numeric", month: "long", year: "numeric"});
     } catch (e) { $p("pfvSub").textContent = "Не удалось загрузить профиль"; }
   }

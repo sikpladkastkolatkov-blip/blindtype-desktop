@@ -109,11 +109,11 @@ const Online = (() => {
     const pr = data.profile || {};
     try {
       const t = await token();
-      await api(`/rest/v1/profiles?id=eq.${session.uid}`, {method: "PATCH", token: t, prefer: "return=minimal", body: {avatar: pr.avatar || null, banner: pr.banner || null, frame: pr.frame === undefined ? "f24" : pr.frame}});
+      await api(`/rest/v1/profiles?id=eq.${session.uid}`, {method: "PATCH", token: t, prefer: "return=minimal", body: {avatar: pr.avatar || null, banner: pr.banner || null, frame: pr.frame === undefined ? "f24" : pr.frame, stats: myStats()}});
     } catch (e) { profileErr = e; }
   }
   async function publicProfile(name) {
-    const r = await api(`/rest/v1/profiles?select=nickname,avatar,banner,frame,created_at&nickname=ilike.${encodeURIComponent(name)}&limit=1`);
+    const r = await api(`/rest/v1/profiles?select=nickname,avatar,banner,frame,stats,created_at&nickname=ilike.${encodeURIComponent(name)}&limit=1`);
     return r && r[0] ? r[0] : null;
   }
   function refreshUi() {

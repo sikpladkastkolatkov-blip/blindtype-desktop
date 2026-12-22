@@ -496,17 +496,26 @@ function renderAchievements() {
 }
 
 // ===== Статистика =====
-function renderStats() {
+function myStats() {
   const t = data.totals;
   let a = 0, e = 0;
   for (const s of Object.values(data.chars)) { a += s.a; e += s.e; }
-  const mins = Math.floor(t.seconds / 60);
-  const cards = [["УПРАЖНЕНИЙ", t.exercises, "завершено"], ["СЛОВ", Math.floor(t.chars / 5).toLocaleString("ru-RU"), "напечатано верно"], ["ВРЕМЯ", mins >= 60 ? `${Math.floor(mins / 60)}ч ${mins % 60}м` : `${mins} мин`, "в тренировках"],
-    ["РЕКОРД", Math.round(t.bestSpeed / 5), "слов/мин"], ["ТОЧНОСТЬ", a ? Math.round((a - e) / a * 100) + "%" : "—", "за всё время"], ["СЕРИЯ", "", "дней подряд с целью"]];
-  $("totalsGrid").innerHTML = cards.map(([l, v, s]) => l === "СЕРИЯ"
-    ? `<article class="stat-card stat-streak"><span class="stat-label">${l}</span><div class="ss-row"><span class="ss-flame"><span class="flame" id="statFlame"></span></span><strong>${flameState().state === "dim" ? flameState().prev : streakDays()}</strong></div><small>${s}</small></article>`
-    : `<article class="stat-card"><span class="stat-label">${l}</span><strong>${v}</strong><small>${s}</small></article>`).join("");
-  { const st = flameState(); paintFlame($("statFlame"), st.n, st.state === "lit" ? "lit" : st.state === "alive" ? "lit" : st.state); }
+  const fs = flameState();
+  return {ex: t.exercises, words: Math.floor(t.chars / 5), sec: t.seconds, rec: Math.round(t.bestSpeed / 5), acc: a ? Math.round((a - e) / a * 100) : null, streak: fs.state === "dim" ? fs.prev : fs.n, fl: fs.state === "alive" ? "lit" : fs.state};
+}
+function statCardsHTML(s, flameId) {
+  const mins = Math.floor((s.sec || 0) / 60);
+  const cards = [["УПРАЖНЕНИЙ", s.ex || 0, "завершено"], ["СЛОВ", (s.words || 0).toLocaleString("ru-RU"), "напечатано верно"], ["ВРЕМЯ", mins >= 60 ? `${Math.floor(mins / 60)}ч ${mins % 60}м` : `${mins} мин`, "в тренировках"],
+    ["РЕКОРД", s.rec || 0, "слов/мин"], ["ТОЧНОСТЬ", s.acc != null ? s.acc + "%" : "—", "за всё время"], ["СЕРИЯ", "", "дней подряд с целью"]];
+  return cards.map(([l, v, sm]) => l === "СЕРИЯ"
+    ? `<article class="stat-card stat-streak"><span class="stat-label">${l}</span><div class="ss-row"><span class="ss-flame"><span class="flame" id="${flameId}"></span></span><strong>${s.streak || 0}</strong></div><small>${sm}</small></article>`
+    : `<article class="stat-card"><span class="stat-label">${l}</span><strong>${v}</strong><small>${sm}</small></article>`).join("");
+}
+function paintStatFlame(el, s) { if (el) paintFlame(el, s.streak || 0, s.fl === "dim" || s.fl === "out" ? s.fl : "lit"); }
+function renderStats() {
+  const st0 = myStats();
+  $("totalsGrid").innerHTML = statCardsHTML(st0, "statFlame");
+  paintStatFlame($("statFlame"), st0);
   const rowsData = Object.entries(data.chars).filter(([ch, s]) => ch !== " " && s.a >= 3 && s.e > 0).map(([ch, s]) => ({ch, a: s.a, e: s.e, rate: s.e / s.a})).sort((x, y) => y.rate - x.rate).slice(0, 10);
   $("weakList").innerHTML = rowsData.length ? rowsData.map(r => `<div class="weak-row"><span class="weak-letter">${r.ch}</span><div class="weak-bar"><div style="width:${Math.min(100, Math.round(r.rate * 100) * 2)}%"></div></div><span class="weak-num">${Math.round(r.rate * 100)}% · ${r.e} из ${r.a}</span></div>`).join("")
     : '<p class="muted-text">Пока нет ошибок для анализа. Потренируйся, и здесь появятся буквы, которые стоит подтянуть.</p>';

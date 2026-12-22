@@ -98,3 +98,8 @@ grant select on public.profiles to anon, authenticated;
 grant update (avatar, banner, frame) on public.profiles to authenticated;
 drop policy if exists "profiles update own" on public.profiles;
 create policy "profiles update own" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+
+-- статистика игрока видна в его профиле
+alter table public.profiles add column if not exists stats jsonb;
+grant select on public.profiles to anon, authenticated;
+grant update (avatar, banner, frame, stats) on public.profiles to authenticated;
