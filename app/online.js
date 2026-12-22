@@ -3,7 +3,7 @@
 const Online = (() => {
   const URL_ = "https://hupdkneptkzjgjeycjzc.supabase.co";
   // Запасной адрес (прокси) для регионов, где supabase.co заблокирован или тормозит. Пусто = не используется.
-  const PROXY = "";
+  const PROXY = "https://small-dawn-81cfsneis-api.sikpladkastkolatkov.workers.dev";
   const BASES = PROXY ? [PROXY, URL_] : [URL_];
   const BKEY = "sneis-base-v1";
   const CKEY = "sneis-cache-v1";
@@ -45,6 +45,7 @@ const Online = (() => {
       try {
         res = await fetch(base + path, {method, headers, signal: ctl.signal, body: body === undefined ? undefined : JSON.stringify(body)});
         clearTimeout(timer);
+        if (base !== URL_ && !/json/i.test(res.headers.get("content-type") || "") && res.status !== 204 && !(res.status === 201 || res.headers.get("content-length") === "0")) { res = null; continue; }
         try { localStorage.setItem(BKEY, base); } catch (e) {}
         break;
       } catch (e) { clearTimeout(timer); }
