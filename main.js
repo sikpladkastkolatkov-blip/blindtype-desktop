@@ -61,7 +61,7 @@ function setupUpdates() {
     installing = true;
     try {
       const dest = path.join(os.tmpdir(), "sneis-update-" + Date.now() + ".exe");
-      await updater.download(url, dest, (p) => send("update:progress", p));
+      await updater.downloadAsset(name, dest, (p) => send("update:progress", p));
       send("update:progress", 100);
       // тихая установка поверх старой версии и запуск новой
       spawn(dest, ["/S", "--updated", "--force-run"], {detached: true, stdio: "ignore"}).unref();

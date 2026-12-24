@@ -7,6 +7,15 @@ const path = require("node:path");
 
 const BASE = "https://github.com/sikpladkastkolatkov-blip/blindtype-desktop/releases/download/latest/";
 
+// Запасной путь через Cloudflare Worker (GitHub в части регионов блокируется или очень медленный)
+const PROXY_BASE = "https://small-dawn-81cfsneis-api.sikpladkastkolatkov.workers.dev/gh/";
+const BASES = [PROXY_BASE, BASE];
+async function firstOk(fn) {
+  let err;
+  for (const b of BASES) { try { return await fn(b); } catch (e) { err = e; } }
+  throw err;
+}
+
 function request(url, onResponse, hops = 0) {
   return new Promise((resolve, reject) => {
     if (hops > 6) return reject(new Error("Слишком много перенаправлений"));
@@ -19,7 +28,7 @@ function request(url, onResponse, hops = 0) {
       if (res.statusCode !== 200) { res.resume(); return reject(new Error("Сервер ответил " + res.statusCode)); }
       onResponse(res, resolve, reject);
     });
-    req.setTimeout(20000, () => req.destroy(new Error("Нет ответа от сервера")));
+    req.setTimeout(15000, () => req.destroy(new Error("Нет ответа от сервера")));
     req.on("error", reject);
   });
 }
@@ -44,8 +53,8 @@ async function fetchLatest(base = BASE) {
   return {version: info.version, notes: typeof info.notes === "string" ? info.notes : ""};
 }
 
-async function checkForUpdate(current, base = BASE) {
-  const info = await fetchLatest(base);
+async function checkForUpdate(current, base) {
+  const info = base ? await fetchLatest(base) : await firstOk(fetchLatest);
   return {available: isNewer(info.version, current), version: info.version, notes: info.notes, current};
 }
 
@@ -53,6 +62,10 @@ function assetName(platform, arch) {
   if (platform === "win32") return "Swift-Nimble-Exact-Input-System-Update.exe";
   if (platform === "darwin") return `Swift-Nimble-Exact-Input-System-mac-${arch === "arm64" ? "arm64" : "x64"}.dmg`;
   return null;
+}
+
+async function downloadAsset(name, dest, onProgress) {
+  return firstOk((b) => download(b + name, dest, onProgress));
 }
 
 function download(url, dest, onProgress) {
@@ -74,4 +87,4 @@ function download(url, dest, onProgress) {
   });
 }
 
-module.exports = {BASE, isNewer, fetchLatest, checkForUpdate, assetName, download};
+module.exports = {BASE, PROXY_BASE, downloadAsset, isNewer, fetchLatest, checkForUpdate, assetName, download};
