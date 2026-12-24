@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co https://*.workers.dev;">
   <title>Swift Nimble Exact Input System — тренажёр слепой печати</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="xmas.css">
 </head>
 <body>
   <aside class="sidebar">
@@ -153,6 +154,8 @@
             <label class="row"><span>Масштаб интерфейса</span>
               <select data-setting="uiScale"><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
             <div class="row"><span>Полный экран <small>(клавиша F11)</small></span><button class="secondary-btn" id="fullscreenBtn">Переключить</button></div>
+            <label class="row"><span>Новогоднее оформление <small>(только в тёмной теме)</small></span><input type="checkbox" data-setting="xmas"></label>
+            <label class="row"><span>Анимация: снег, гирлянды, искры</span><input type="checkbox" data-setting="xmasAnim"></label>
             <label class="row"><span>Окно поверх остальных</span><input type="checkbox" data-setting="alwaysOnTop"></label>
           </section>
           <section class="panel">
@@ -243,5 +246,6 @@
   <script src="renderer.js"></script>
   <script src="online.js"></script>
   <script src="profile.js"></script>
+  <script src="xmas.js"></script>
 </body>
 </html>
