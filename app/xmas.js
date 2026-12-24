@@ -7,134 +7,25 @@ const Xmas = (() => {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  // ---------- SVG-декорации ----------
-  function treeSVG() {
-    const tiers = [[150, 38, 52, 116], [150, 96, 78, 142], [150, 176, 104, 170], [150, 276, 132, 200]];
-    let s = `<defs><linearGradient id="xtg" x1="0" x2="1"><stop offset="0" stop-color="#0c3326"/><stop offset=".55" stop-color="#17583f"/><stop offset="1" stop-color="#0d3a2b"/></linearGradient>
-      <radialGradient id="xstar"><stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffd35a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
-      <linearGradient id="xsn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bccaf2"/></linearGradient></defs>`;
-    s += `<rect x="132" y="470" width="36" height="70" rx="5" fill="#4a2c1d"/>`;
-    for (const [cx, top, half, h] of tiers) {
-      const base = top + h;
-      s += `<path d="M${cx} ${top} L${cx - half} ${base} L${cx + half} ${base} Z" fill="url(#xtg)" stroke="#124a37" stroke-width="12" stroke-linejoin="round"/>`;
-      // снежная шапка со scallop-краем
-      const capH = h * .34, hw = half * .34;
-      let cap = `M${cx} ${top - 3} L${cx - hw - 6} ${top + capH}`;
-      const n = 4, step = (hw * 2 + 12) / n;
-      for (let i = 0; i < n; i++) cap += ` q${step / 2} ${10 + (i % 2) * 5} ${step} 0`;
-      cap += " Z";
-      s += `<path d="${cap}" fill="url(#xsn)" opacity=".95"/>`;
-      // снег по нижнему краю яруса
-      let rim = `M${cx - half + 2} ${base - 2}`;
-      const m = Math.round(half / 14);
-      for (let i = 0; i < m; i++) rim += ` q${half / m} ${-9 - (i % 2) * 6} ${(half * 2 - 4) / m} 0`;
-      s += `<path d="${rim}" fill="none" stroke="#e6eeff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
-    }
-    // гирлянда на ёлке
-    const zig = [[112, 138, 188, 128], [78, 222, 222, 214], [50, 330, 250, 322], [30, 440, 270, 432]];
-    const lc = ["#ffd36e", "#ff6b81", "#7cc7ff", "#ffb347", "#b58cff", "#fff1a8"];
-    let k = 0, bulbs = "";
-    for (const [x1, y1, x2, y2] of zig) {
-      s += `<path d="M${x1} ${y1} Q150 ${y1 + 46} ${x2} ${y2}" fill="none" stroke="#2a1b12" stroke-width="1.6" opacity=".8"/>`;
-      for (let i = 0; i < 6; i++) {
-        const t = (i + .5) / 6, x = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * 150 + t * t * x2, y = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * (y1 + 46) + t * t * y2;
-        const c = lc[k++ % lc.length];
-        bulbs += `<circle class="xb" cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" r="3.4" fill="${c}" style="animation-delay:${(Math.random() * 3).toFixed(2)}s"/>`;
-      }
-    }
-    s += bulbs;
-    // шары
-    const orn = [[128, 98, 8, "#e23b4e"], [172, 120, 7, "#f7c948"], [108, 190, 9, "#6c63ff"], [190, 205, 8, "#e23b4e"], [150, 232, 9, "#f7c948"],
-      [76, 300, 10, "#f7c948"], [128, 318, 9, "#6c63ff"], [182, 302, 10, "#e23b4e"], [226, 322, 9, "#6c63ff"], [52, 410, 11, "#e23b4e"],
-      [104, 425, 10, "#f7c948"], [156, 408, 11, "#6c63ff"], [206, 430, 10, "#e23b4e"], [250, 412, 9, "#f7c948"], [130, 370, 9, "#ff8fb1"], [196, 360, 8, "#7cc7ff"]];
-    orn.forEach(([x, y, r, c], i) => {
-      s += `<g class="xorn" style="transform-origin:${x}px ${y - r}px;animation-delay:${(i * .37 % 3).toFixed(2)}s"><line x1="${x}" y1="${y - r - 4}" x2="${x}" y2="${y - r}" stroke="#d9c27a" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .3}" cy="${y - r * .35}" r="${r * .28}" fill="#fff" opacity=".7"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#000" stroke-opacity=".25"/></g>`;
+  // ---------- Фоновая картинка и мерцающие огни ----------
+  const IMG_W = 1713, IMG_H = 918;
+  const LIGHTS = "437,6,8c4b28;436,7,7d3e20;1423,16,c68257;1321,20,caa48e;1283,25,291c3c;372,29,edb664;1489,29,c6794d;1156,37,33325a;1376,37,cca281;290,39,613854;1036,42,e4a564;318,44,dd9b60;1541,46,daa057;324,52,ebb172;1585,59,d6975d;243,60,e1a14f;1595,60,e8ad64;1684,61,de9f5d;1641,69,d28c56;246,70,edb86c;266,139,c17439;1653,154,d08c57;1681,168,c5875b;1657,169,de9560;1642,180,d8925a;1652,183,d59053;1661,190,d08951;1645,197,d78a63;1649,212,7e4134;1645,228,e8b473;1667,260,b16b4d;1625,270,8f4e2e;1631,285,b96c47;1696,296,c46d79;1692,304,994f5e;1655,313,903163;1594,315,412346;1661,330,cf9b67;1595,345,e1a27a;1562,347,2c276b;1585,347,7f493c;1630,353,21120b;1566,357,4f3672;1615,369,eeaa77;1706,374,8c4e57;1578,387,4d2622;1569,396,8b664e;1578,396,f2d7ea;1637,401,cf3d2d;1635,415,652512;1526,420,6a61b8;1547,422,9287d6;1548,422,9287d6;1492,424,5c5abe;1693,429,d18950;1556,432,ce9065;1566,433,d89066;1533,436,887ad3;1497,442,5c58b8;1609,442,e09b6d;1672,447,f0ccbd;1477,452,5e5bbc;1493,457,7e72cf;1525,458,897fcb;1613,464,dcaab0;1578,473,d7a5b7;1579,473,d7a5b7;1593,473,d2a5b4;1546,485,e1a664;1700,487,481527;1623,510,c4332e;1569,512,dba37c;1612,524,e6584e;1520,527,b95e40;1667,539,edaa75;1522,548,e5a461;1532,549,eaa169;1696,555,8e5456;1569,562,cc7d3e;1495,565,baace2;1592,570,603b25;1642,576,b07b4e;367,579,d3925d;1657,587,e4b3b0;263,599,cd8b51;1533,601,ce3f48;1490,610,d29a73;1531,613,cb5143;1499,615,aa6954;1594,618,c18697;1501,625,af7454;1478,627,ce8447;1519,631,ecbbb1;1706,634,a05133;1531,639,ce92a1;1506,645,c58a60;285,653,e6b88e;1643,654,eeb96b;1495,658,b87d68;1629,658,2f1d4e;1665,661,422817;226,663,d8b0a0;1585,665,f8c16c;1562,668,46311e;1538,669,98668e;1665,671,241511;1440,675,c5344e;1458,677,9d1b2c;1444,683,b0213d;1432,684,a0262d;1453,686,8e1525;1469,686,951825;1421,692,621536;1435,694,600c19;1492,694,a7293c;1467,695,750f1d;1479,697,bd3444;248,700,fbd17e;1478,711,7e1b26;1496,711,67273a;1550,713,566b99;1551,713,566b99;1560,713,170a1e;1601,713,760e19;1627,714,5d0f17;1538,715,572c59;1510,717,9785c5;1595,731,9a2526;1631,733,46050c;1607,734,d8554f;1617,735,49080f;145,736,3c3772;1427,738,3e0e2a;105,740,6f2d5f;1455,740,3a112b;1437,750,3b1a4b;1460,752,361d4c;1458,766,190f32;1440,767,2b215f;1418,768,40377c;197,775,04000e;1614,784,3c0d23;1558,790,ab2133;196,792,0b0410;1589,793,83182a;1602,797,601024;236,798,f5d49b;1535,805,61122c;1569,809,6b0917;1593,815,420410;1499,817,1f0a24;1509,818,8f4e5e;1526,823,641a32;1535,825,5d122f;1606,829,90263e";
+  let stage = null;
+  function fit() {
+    if (!stage) return;
+    const s = Math.max(W / IMG_W, H / IMG_H);
+    stage.style.transform = `translate(${((W - IMG_W * s) / 2).toFixed(1)}px,${((H - IMG_H * s) / 2).toFixed(1)}px) scale(${s.toFixed(4)})`;
+  }
+  function buildStage() {
+    let h = "";
+    LIGHTS.split(";").forEach((t, i) => {
+      const [x, y, c] = t.split(",");
+      const big = +x > 1600 && +x < 1710 && +y > 150 && +y < 210;           // звезда на ёлке
+      const sz = big ? 120 : (+y < 100 ? 30 : 26);
+      h += `<i class="xl${big ? " xl-star" : ""}" style="left:${x - sz / 2}px;top:${y - sz / 2}px;width:${sz}px;height:${sz}px;--c:#${c};animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(1.8 + Math.random() * 2.6).toFixed(1)}s"></i>`;
     });
-    // звезда
-    s += `<circle class="xstar" cx="150" cy="30" r="40" fill="url(#xstar)"/><polygon points="150,6 157,24 176,24 161,36 167,55 150,43 133,55 139,36 124,24 143,24" fill="#ffd54a" stroke="#ffb300" stroke-width="2" stroke-linejoin="round"/>`;
-    return `<svg viewBox="0 0 300 545" xmlns="${NS}" aria-hidden="true">${s}</svg>`;
-  }
-
-  function snowmanSVG() {
-    return `<svg viewBox="0 0 230 330" xmlns="${NS}" aria-hidden="true"><defs>
-      <radialGradient id="xsm" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#dfe6ff"/><stop offset="1" stop-color="#a8b4e8"/></radialGradient>
-      <radialGradient id="xlan"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
-      <ellipse cx="115" cy="318" rx="100" ry="12" fill="#000" opacity=".25"/>
-      <circle cx="115" cy="244" r="72" fill="url(#xsm)"/><circle cx="115" cy="150" r="52" fill="url(#xsm)"/>
-      <g stroke="#5a3b26" stroke-width="5" stroke-linecap="round" fill="none"><path d="M64 152 L16 118 M30 128 L22 104 M30 128 L12 132"/><path d="M166 152 L214 120 M200 129 L210 106 M200 129 L219 133"/></g>
-      <circle cx="115" cy="86" r="40" fill="url(#xsm)"/>
-      <path d="M72 104 Q70 36 115 28 Q160 36 158 104 Z" fill="#c8283d"/><path d="M74 96 Q115 80 156 96 L158 112 Q115 98 72 112 Z" fill="#f4f6ff"/>
-      <path d="M92 70 Q115 56 138 70" fill="none" stroke="#e25565" stroke-width="3" opacity=".7"/><circle cx="115" cy="24" r="12" fill="#fff"/><circle cx="111" cy="20" r="4" fill="#fff" opacity=".7"/>
-      <g class="xblink" style="transform-origin:115px 96px"><circle cx="100" cy="94" r="4.6" fill="#1b1730"/><circle cx="130" cy="94" r="4.6" fill="#1b1730"/><circle cx="101.5" cy="92.5" r="1.5" fill="#fff"/><circle cx="131.5" cy="92.5" r="1.5" fill="#fff"/></g>
-      <circle cx="90" cy="108" r="7" fill="#ff8aa0" opacity=".45"/><circle cx="140" cy="108" r="7" fill="#ff8aa0" opacity=".45"/>
-      <path d="M115 100 L152 108 L115 114 Z" fill="#f08a24"/><path d="M115 100 L152 108 L115 106 Z" fill="#ffb457"/>
-      <g fill="#1b1730"><circle cx="96" cy="118" r="2"/><circle cx="103" cy="123" r="2"/><circle cx="115" cy="125" r="2"/><circle cx="127" cy="123" r="2"/><circle cx="134" cy="118" r="2"/></g>
-      <path d="M72 126 Q115 150 158 126 L162 146 Q115 172 68 146 Z" fill="#c8283d"/><path d="M78 134 Q115 156 152 134" fill="none" stroke="#f4f6ff" stroke-width="3" stroke-dasharray="6 7" opacity=".8"/>
-      <path d="M138 146 L156 150 L162 222 L138 226 Z" fill="#c8283d"/><path d="M140 176 L160 180 M140 200 L161 204" stroke="#f4f6ff" stroke-width="3" opacity=".8"/>
-      <g fill="#1b1730"><circle cx="115" cy="196" r="5"/><circle cx="115" cy="226" r="5"/><circle cx="115" cy="256" r="5"/></g>
-      <ellipse cx="86" cy="216" rx="18" ry="8" fill="#fff" opacity=".35" transform="rotate(-25 86 216)"/>
-      <g transform="translate(196 262)"><circle class="xlan" r="46" fill="url(#xlan)"/><rect x="-10" y="-16" width="20" height="30" rx="3" fill="#3a2a22"/><rect x="-7" y="-12" width="14" height="22" rx="2" fill="#ffd98a"/><path d="M-9 -16 Q0 -30 9 -16" fill="none" stroke="#3a2a22" stroke-width="3"/><rect x="-11" y="12" width="22" height="5" rx="2" fill="#3a2a22"/></g></svg>`;
-  }
-
-  function giftsSVG(side) {
-    const boxes = side === "l"
-      ? [[12, 150, 76, 62, "#4b3fb5", "#e9c46a"], [86, 168, 64, 44, "#b0334a", "#f4f6ff"], [60, 100, 52, 50, "#2f6f8f", "#ffd6e0"]]
-      : [[10, 160, 70, 52, "#2f6f8f", "#e9c46a"], [78, 130, 84, 82, "#b0334a", "#f4f6ff"], [166, 154, 66, 58, "#4b3fb5", "#ffcf6e"], [118, 70, 56, 60, "#3d8a5f", "#ffd6e0"], [60, 108, 44, 44, "#7a49b0", "#f4f6ff"]];
-    let s = "";
-    for (const [x, y, w, h, c, r] of boxes) {
-      const cx = x + w / 2;
-      s += `<g class="xgift"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#xgs)"/>
-        <rect x="${cx - 6}" y="${y}" width="12" height="${h}" fill="${r}"/><rect x="${x}" y="${y + h * .32}" width="${w}" height="9" fill="${r}" opacity=".92"/>
-        <rect x="${x - 3}" y="${y - 8}" width="${w + 6}" height="12" rx="3" fill="${c}"/><rect x="${x - 3}" y="${y - 8}" width="${w + 6}" height="12" rx="3" fill="url(#xgs)"/><rect x="${cx - 6}" y="${y - 8}" width="12" height="12" fill="${r}"/>
-        <path d="M${cx} ${y - 8} q-22 -26 -24 -8 q4 12 24 8 M${cx} ${y - 8} q22 -26 24 -8 q-4 12 -24 8" fill="${r}" stroke="#0003" stroke-width="1"/><circle cx="${cx}" cy="${y - 8}" r="4.5" fill="${r}" stroke="#0003"/>
-        <path d="M${x - 3} ${y - 6} q${(w + 6) / 8} -8 ${(w + 6) / 4} -1 q${(w + 6) / 8} -8 ${(w + 6) / 4} -1 q${(w + 6) / 8} -8 ${(w + 6) / 4} -1 q${(w + 6) / 8} -8 ${(w + 6) / 4} -1 l0 5 l${-(w + 6)} 0 Z" fill="#eef3ff" opacity=".92"/></g>`;
-    }
-    return `<svg viewBox="0 0 ${side === "l" ? 170 : 250} 220" xmlns="${NS}" aria-hidden="true"><defs><linearGradient id="xgs" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>${s}</svg>`;
-  }
-
-  function windowSVG() {
-    let pines = "";
-    [[40, 250, 1], [92, 262, .8], [168, 252, 1.1], [214, 268, .75], [130, 270, .9]].forEach(([x, y, sc]) => {
-      pines += `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 -70 L-20 -30 L-9 -30 L-28 6 L-12 6 L-34 44 L34 44 L12 6 L28 6 L9 -30 L20 -30 Z" fill="#0b2433"/><path d="M0 -70 L-9 -48 Q0 -42 9 -48 Z M-20 -30 L-14 -22 Q-9 -26 -6 -30 Z" fill="#dfe9ff" opacity=".85"/></g>`;
-    });
-    let stars = ""; for (let i = 0; i < 26; i++) stars += `<circle cx="${rnd(14, 244).toFixed(0)}" cy="${rnd(14, 170).toFixed(0)}" r="${rnd(.5, 1.5).toFixed(1)}" fill="#fff" opacity="${rnd(.35, .9).toFixed(2)}"/>`;
-    return `<svg viewBox="0 0 258 372" xmlns="${NS}" aria-hidden="true"><defs><linearGradient id="xwp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0e33"/><stop offset=".6" stop-color="#242a78"/><stop offset="1" stop-color="#3a3f94"/></linearGradient>
-      <radialGradient id="xmoon"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#e7ecff" stop-opacity=".9"/><stop offset="1" stop-color="#bcc8ff" stop-opacity="0"/></radialGradient></defs>
-      <rect x="2" y="2" width="254" height="340" rx="10" fill="#241831"/><rect x="14" y="14" width="230" height="316" rx="4" fill="url(#xwp)"/>
-      <circle cx="176" cy="66" r="46" fill="url(#xmoon)" opacity=".7"/><circle cx="176" cy="66" r="17" fill="#fffbe9"/>${stars}
-      <path d="M14 270 Q70 244 130 262 T244 258 L244 330 L14 330 Z" fill="#cfd9ff" opacity=".9"/>${pines}
-      <path d="M14 296 Q70 280 130 292 T244 288 L244 330 L14 330 Z" fill="#eef3ff"/>
-      <rect x="123" y="14" width="12" height="316" fill="#241831"/><rect x="14" y="166" width="230" height="12" fill="#241831"/>
-      <rect x="-4" y="338" width="266" height="22" rx="5" fill="#2e2038"/><path d="M-4 342 q20 -14 40 -4 q20 -14 40 -4 q20 -14 40 -4 q20 -14 40 -4 q20 -14 40 -4 q20 -14 40 -4 q16 -10 30 0 l0 12 l-270 0 Z" fill="#eef3ff"/></svg>`;
-  }
-
-  function hollySVG() {
-    return `<svg viewBox="0 0 90 70" xmlns="${NS}" aria-hidden="true"><g stroke="#0b3a26" stroke-width="1.4"><path d="M8 52 Q30 30 56 40 Q38 56 8 52Z" fill="#1f7a4a"/><path d="M20 34 Q48 12 74 28 Q50 46 20 34Z" fill="#2a9a5c"/><path d="M30 58 Q56 44 84 54 Q60 70 30 58Z" fill="#17653d"/></g>
-      <g fill="#d62f45" stroke="#7a1020" stroke-width=".8"><circle cx="44" cy="40" r="5"/><circle cx="53" cy="44" r="5"/><circle cx="48" cy="33" r="4.5"/></g><g fill="#fff" opacity=".7"><circle cx="42.5" cy="38.5" r="1.4"/><circle cx="51.5" cy="42.5" r="1.4"/></g>
-      <path d="M10 50 L2 62 L14 58 L16 68 L22 54 Z" fill="#c8283d"/><path d="M26 52 L34 66 L38 54Z" fill="#c8283d"/><circle cx="20" cy="50" r="5" fill="#e33b52"/></svg>`;
-  }
-  function hatSVG() {
-    return `<svg viewBox="0 0 70 58" xmlns="${NS}" aria-hidden="true"><path d="M8 46 Q14 8 44 8 Q60 10 64 34 Q40 22 8 46Z" fill="#d1283e"/><path d="M8 46 Q40 22 64 34 L66 46 Q36 36 6 52Z" fill="#f6f8ff"/><circle cx="62" cy="30" r="8" fill="#fff"/><path d="M22 18 Q36 10 48 16" stroke="#ff7b8e" stroke-width="2.5" fill="none" opacity=".6"/></svg>`;
-  }
-
-  // ---------- Гирлянда сверху ----------
-  function buildGarland() {
-    const g = bg.querySelector(".x-garland"); if (!g) return;
-    const w = innerWidth, seg = Math.max(160, Math.round(w / Math.round(w / 230))), cols = ["#ffd36e", "#ffb347", "#ff6b6b", "#ffe9a8", "#8be9fd", "#ff9ecd", "#ffcf6e"];
-    let defs = cols.map((c, i) => `<radialGradient id="xg${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".35" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("");
-    let wire = "", lamps = "", i = 0;
-    for (let x0 = -10; x0 < w + seg; x0 += seg) {
-      const x1 = x0 + seg, y = 6, sag = 30 + (i % 2) * 8;
-      wire += `<path d="M${x0} ${y} Q${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" stroke="#10211a" stroke-width="2"/>`;
-      const n = Math.max(4, Math.round(seg / 36));
-      for (let j = 1; j < n; j++) {
-        const t = j / n, bx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x1) / 2) + t * t * x1, by = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag * 2) + t * t * y;
-        const k = (i * 7 + j * 3) % cols.length, d = (Math.random() * 3.2).toFixed(2);
-        lamps += `<g class="xl" style="animation-delay:${d}s;animation-duration:${(2 + Math.random() * 2).toFixed(1)}s"><circle cx="${bx.toFixed(1)}" cy="${(by + 12).toFixed(1)}" r="15" fill="url(#xg${k})"/><rect x="${(bx - 2.5).toFixed(1)}" y="${(by).toFixed(1)}" width="5" height="5" fill="#1d2a24"/><ellipse cx="${bx.toFixed(1)}" cy="${(by + 11).toFixed(1)}" rx="4" ry="6.2" fill="${cols[k]}"/><ellipse cx="${(bx - 1.2).toFixed(1)}" cy="${(by + 9).toFixed(1)}" rx="1.1" ry="2" fill="#fff" opacity=".75"/></g>`;
-      }
-      i++;
-    }
-    g.innerHTML = `<svg width="${w}" height="96" xmlns="${NS}" aria-hidden="true"><defs>${defs}</defs>${wire}${lamps}</svg>`;
+    h += '<i class="xl xl-lantern" style="left:335px;top:525px;width:110px;height:110px;--c:#ffb347"></i>';
+    return `<img src="xmas-bg.webp" alt="" draggable="false">${h}`;
   }
 
   // ---------- Снег и частицы ----------
@@ -160,7 +51,7 @@ const Xmas = (() => {
   function resize() {
     W = innerWidth; H = innerHeight;
     for (const c of [snowCv, fxCv]) if (c) { c.width = W; c.height = H; }
-    buildGarland(); if (!flakes.length || Math.abs(flakes.length - W * H / 11000) > 40) seedFlakes();
+    fit(); if (!flakes.length || Math.abs(flakes.length - W * H / 11000) > 40) seedFlakes();
   }
   function frame(t) {
     raf = requestAnimationFrame(frame);
@@ -207,18 +98,16 @@ const Xmas = (() => {
   function build() {
     if (bg) return;
     bg = document.createElement("div"); bg.id = "xmasBg"; bg.setAttribute("aria-hidden", "true");
-    bg.innerHTML = `<div class="x-glow x-glow-a"></div><div class="x-glow x-glow-b"></div><div class="x-window">${windowSVG()}</div><div class="x-tree">${treeSVG()}</div>
-      <div class="x-snowman">${snowmanSVG()}</div><div class="x-gifts x-gifts-l">${giftsSVG("l")}</div><div class="x-gifts x-gifts-r">${giftsSVG("r")}</div>
-      <div class="x-twinkles"></div><canvas class="x-snow"></canvas><div class="x-garland"></div>`;
-    document.body.prepend(bg);
+    bg.innerHTML = `<div class="x-stage">${buildStage()}</div><div class="x-twinkles"></div><canvas class="x-snow"></canvas>`;
+    document.body.prepend(bg); stage = bg.querySelector(".x-stage");
     const tw = bg.querySelector(".x-twinkles");
-    for (let i = 0; i < 26; i++) { const s = document.createElement("i"); s.style.cssText = `left:${rnd(0, 100).toFixed(1)}%;top:${rnd(4, 92).toFixed(1)}%;--s:${rnd(6, 14).toFixed(0)}px;animation-delay:${rnd(0, 6).toFixed(1)}s;animation-duration:${rnd(3, 7).toFixed(1)}s`; tw.appendChild(s); }
+    for (let i = 0; i < 18; i++) { const s = document.createElement("i"); s.style.cssText = `left:${rnd(0, 100).toFixed(1)}%;top:${rnd(4, 92).toFixed(1)}%;--s:${rnd(6, 13).toFixed(0)}px;animation-delay:${rnd(0, 6).toFixed(1)}s;animation-duration:${rnd(3, 7).toFixed(1)}s`; tw.appendChild(s); }
     snowCv = bg.querySelector(".x-snow"); sctx = snowCv.getContext("2d");
     fxCv = document.createElement("canvas"); fxCv.id = "xmasFx"; document.body.appendChild(fxCv); fctx = fxCv.getContext("2d");
     makeSprites(); resize(); addEventListener("resize", resize);
     // украшения интерфейса
-    const h1 = document.querySelector("#view-train h1"); if (h1 && !h1.querySelector(".x-hat")) { const h = document.createElement("span"); h.className = "x-hat"; h.innerHTML = hatSVG(); h1.appendChild(h); }
-    const pc = document.getElementById("practiceCard"); if (pc && !pc.querySelector(".x-holly")) { const h = document.createElement("span"); h.className = "x-holly"; h.innerHTML = hollySVG(); pc.appendChild(h); }
+    const h1 = document.querySelector("#view-train h1"); if (h1 && !h1.querySelector(".x-hat")) { const h = document.createElement("span"); h.className = "x-hat"; h1.appendChild(h); }
+    const pc = document.getElementById("practiceCard"); if (pc && !pc.querySelector(".x-holly")) { const h = document.createElement("span"); h.className = "x-holly"; pc.appendChild(h); }
     // нажатия клавиш: искры
     document.addEventListener("keydown", () => {
       if (!on || !anim) return;
