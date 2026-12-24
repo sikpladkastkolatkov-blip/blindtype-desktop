@@ -399,7 +399,7 @@ button.pf-banner:hover .pf-edit,button.pf-banner:focus-visible .pf-edit{opacity:
 /* профиль: баннер от края до края с размытием снизу */
 .main-content:has(#view-profile:not(.hidden)){width:100%;padding-top:0}
 #view-profile .pf-hero{margin-bottom:12px}
-#view-profile button.pf-banner{height:260px;border:0;border-radius:0;background-position:center;-webkit-mask-image:linear-gradient(#000 45%,transparent 100%);mask-image:linear-gradient(#000 45%,transparent 100%)}
+#view-profile button.pf-banner{height:300px;border:0;border-radius:0;background-position:center;-webkit-mask-image:linear-gradient(#000 35%,rgba(0,0,0,.55) 68%,transparent 100%);mask-image:linear-gradient(#000 35%,rgba(0,0,0,.55) 68%,transparent 100%)}
 #view-profile .pf-head,#view-profile .pf-cols{width:min(1120px,calc(100% - 48px));margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
 #view-profile .pf-head{margin-top:-96px}
 #view-profile .pf-edit{top:52px;right:24px}
@@ -444,3 +444,5 @@ button.pf-banner:hover .pf-edit,button.pf-banner:focus-visible .pf-edit{opacity:
 #view-profile .pf-id h1{font-size:30px}
 
 .pfv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.pfv-stats .stat-card{min-height:92px;padding:12px 14px}.pfv-stats .stat-card strong{font-size:23px}.pfv-stats .stat-streak .ss-row strong{font-size:28px}.pfv-stats .stat-streak .ss-flame{width:44px;height:44px}
+
+.app-shell:has(#view-profile:not(.hidden)){padding-top:0}
