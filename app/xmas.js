@@ -25,7 +25,9 @@ const Xmas = (() => {
       h += `<i class="xl${big ? " xl-star" : ""}" style="left:${x - sz / 2}px;top:${y - sz / 2}px;width:${sz}px;height:${sz}px;--c:#${c};animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(1.8 + Math.random() * 2.6).toFixed(1)}s"></i>`;
     });
     h += '<i class="xl xl-lantern" style="left:262px;top:500px;width:110px;height:110px;--c:#ffb347"></i>';
-    return `<img src="xmas-bg.webp" alt="" draggable="false">${h}`;
+    let fl = "";
+    for (let i = 0; i < 46; i++) { const sz = rnd(2, 5).toFixed(1); fl += `<b style="left:${rnd(0, 100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${rnd(5, 11).toFixed(1)}s;animation-delay:-${rnd(0, 11).toFixed(1)}s;--dx:${rnd(-18, 18).toFixed(0)}px;opacity:${rnd(.5, 1).toFixed(2)}"></b>`; }
+    return `<img src="xmas-bg.webp" alt="" draggable="false">${h}<div class="x-win">${fl}</div>`;
   }
 
   // ---------- Снег и частицы ----------

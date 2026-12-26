@@ -91,3 +91,9 @@ body.xmas{overflow-x:hidden}
 /* иконки меню: прозрачные, голубые */
 body.xmas .tab .tab-ico svg{stroke:rgba(140,205,255,.78);filter:drop-shadow(0 0 4px rgba(110,185,255,.35))}
 body.xmas .tab.active .tab-ico svg,body.xmas .tab:hover .tab-ico svg{stroke:#a8dcff;filter:drop-shadow(0 0 6px rgba(120,200,255,.85))}
+
+/* снегопад за окном (только внутри стекла) */
+.x-stage .x-win{position:absolute;left:1247px;top:78px;width:312px;height:406px;overflow:hidden;pointer-events:none}
+.x-win b{position:absolute;top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px rgba(200,215,255,.8);animation:xWin linear infinite}
+@keyframes xWin{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),200px)}100%{transform:translate(calc(var(--dx) * -.6),420px)}}
+body.xmas-noanim .x-win{display:none}
