@@ -64,7 +64,7 @@ const $ = (id) => document.getElementById(id);
 // ===== Хранилище (localStorage с защитой от ошибок) =====
 const DATA_KEY = "sneis-data-v1", SET_KEY = "sneis-settings-v1";
 const defaultData = () => ({chars: {}, totals: {exercises: 0, chars: 0, seconds: 0, bestSpeed: 0, perfect: 0, fixer: 0, sentences: 0, weakEx: 0, bestAcc: 0, perfectRun: 0, bestPerfectRun: 0, combo: 0, records: 0, maxDayEx: 0, early: 0, owl: 0}, days: {}, goalDays: {}, ach: {}});
-const defaultSettings = {theme: "dark", fontSize: 26, uiScale: 1, showKeyboard: true, showHands: true, alwaysOnTop: false, words: 24, layout: "ru", dailyExercises: 25, soundKey: false, soundType: "click", soundErr: false, mode: "normal", xmas: true, xmasAnim: true};
+const defaultSettings = {theme: "dark", fontSize: 26, uiScale: 1, showKeyboard: true, showHands: true, alwaysOnTop: false, words: 24, layout: "ru", dailyExercises: 25, soundKey: false, soundType: "click", soundErr: false, mode: "normal", xmas: true, xmasAnim: true, xmasMusic: true, xmasVol: 15};
 function readStore(key, def) {
   try { const raw = localStorage.getItem(key); if (raw) return {...def, ...JSON.parse(raw)}; } catch (e) {}
   return {...def};
@@ -632,6 +632,7 @@ function applyKeyboardVisibility() {
 function applySettings() {
   document.body.classList.toggle("light", settings.theme === "light");
   if (typeof Xmas !== "undefined") Xmas.apply();
+  { const v = $("xmasVolVal"); if (v) v.textContent = (settings.xmasVol ?? 15) + "%"; }
   document.documentElement.style.setProperty("--prompt-size", settings.fontSize + "px");
   $("fontSizeVal").textContent = settings.fontSize + " px";
   applyKeyboardVisibility();

@@ -132,6 +132,22 @@ const Xmas = (() => {
     raf = requestAnimationFrame(frame);
   }
 
+  // ---------- Фоновая музыка ----------
+  let music = null, armed = false;
+  function musicSync() {
+    const s = (typeof settings !== "undefined") ? settings : {};
+    const want = on && s.xmasMusic !== false && (s.xmasVol ?? 15) > 0;
+    if (!want) { if (music) music.pause(); return; }
+    if (!music) { music = new Audio("xmas-song.mp3"); music.loop = true; music.preload = "auto"; }
+    music.volume = Math.min(1, Math.max(0, (s.xmasVol ?? 15) / 100));
+    const p = music.play(); if (p && p.catch) p.catch(() => {
+      if (armed) return; armed = true;           // если звук ещё не разрешён, стартуем с первого нажатия/клика
+      const go = () => { armed = false; document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); musicSync(); };
+      document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
+    });
+  }
+  document.addEventListener("visibilitychange", () => { if (music && document.hidden) music.pause(); else musicSync(); });
+
   function apply() {
     const s = (typeof settings !== "undefined") ? settings : {};
     on = s.xmas !== false && s.theme !== "light";
@@ -140,6 +156,7 @@ const Xmas = (() => {
     document.body.classList.toggle("xmas", on);
     document.body.classList.toggle("xmas-noanim", on && !anim);
     if (sctx && !anim) sctx.clearRect(0, 0, W, H);
+    musicSync();
   }
   apply();
   return {apply, burst, confettiRain};
