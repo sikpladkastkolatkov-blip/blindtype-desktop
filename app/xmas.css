@@ -16,8 +16,8 @@ body.xmas .app-shell{position:relative;z-index:1}
 body.xmas .titlebar{z-index:30}
 
 /* ----- слои декора ----- */
-.x-stage{position:absolute;left:0;top:0;width:1704px;height:918px;transform-origin:0 0}
-.x-stage>img{display:block;width:1704px;height:918px;user-select:none}
+.x-stage{position:absolute;left:0;top:0;width:1713px;height:918px;transform-origin:0 0}
+.x-stage>img{display:block;width:1713px;height:918px;user-select:none}
 .x-stage .xl{position:absolute;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 28%,transparent 68%);opacity:.15;animation:xTw 2.6s ease-in-out infinite}
 .x-stage .xl-star{animation-name:xPulse;animation-duration:3.4s;opacity:.7}
 .x-stage .xl-lantern{animation:xFlick 2.4s ease-in-out infinite;opacity:.8}
@@ -33,8 +33,8 @@ body.xmas-noanim .x-twinkles{display:none}
 @media(prefers-reduced-motion:reduce){#xmasBg *{animation:none!important}}
 
 /* ----- боковая панель ----- */
-body.xmas .sidebar{background:linear-gradient(180deg,rgba(20,15,58,.5),rgba(14,11,44,.62));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-right:0;box-shadow:none}
-body.xmas .sidebar:hover,body.xmas .sidebar:focus-within{background:linear-gradient(180deg,rgba(24,18,70,.58),rgba(16,12,50,.7));box-shadow:10px 0 40px rgba(10,6,40,.45)}
+body.xmas .sidebar{background:linear-gradient(180deg,rgba(18,13,52,.22),rgba(12,9,40,.3));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-right:0;box-shadow:none}
+body.xmas .sidebar:hover,body.xmas .sidebar:focus-within{background:linear-gradient(180deg,rgba(22,16,64,.34),rgba(14,10,46,.42));box-shadow:none}
 body.xmas .tab{transition:background .2s,color .2s,transform .2s,box-shadow .2s}
 body.xmas .tab:hover{background:rgba(139,92,246,.16);transform:translateX(2px)}
 body.xmas .tab.active{background:linear-gradient(90deg,rgba(139,92,246,.42),rgba(99,102,241,.14));box-shadow:inset 3px 0 0 #c4b0ff,0 0 20px rgba(139,92,246,.35);color:#fff}
