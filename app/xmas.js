@@ -132,21 +132,44 @@ const Xmas = (() => {
     raf = requestAnimationFrame(frame);
   }
 
-  // ---------- Фоновая музыка ----------
-  let music = null, armed = false;
+  // ---------- Фоновая музыка (бесконечный повтор с плавным переходом) ----------
+  const XF = 3;                       // длительность перехода, секунд
+  let tracks = null, cur = 0, vol = .15, timer = 0, armed = false, fading = false;
+  function mkTrack() { const a = new Audio("xmas-song.mp3"); a.preload = "auto"; a.volume = 0; return a; }
+  function ramp(a, from, to, ms) {
+    const t0 = performance.now();
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, (from + (to - from) * k) * (to > from ? 1 : 1))); if (k < 1 && !a.paused) requestAnimationFrame(step); else if (to === 0) a.pause(); };
+    step();
+  }
+  function tick() {
+    const a = tracks[cur];
+    if (!a || a.paused || !isFinite(a.duration) || fading) return;
+    if (a.duration - a.currentTime <= XF) {
+      fading = true; const n = tracks[1 - cur];
+      n.currentTime = 0; n.volume = 0; n.play().catch(() => {});
+      ramp(n, 0, vol, XF * 1000); ramp(a, a.volume, 0, XF * 1000);
+      cur = 1 - cur; setTimeout(() => { fading = false; }, XF * 1000 + 200);
+    }
+  }
+  function musicStop() { clearInterval(timer); timer = 0; if (tracks) tracks.forEach(t => t.pause()); fading = false; }
   function musicSync() {
     const s = (typeof settings !== "undefined") ? settings : {};
-    const want = on && s.xmasMusic !== false && (s.xmasVol ?? 15) > 0;
-    if (!want) { if (music) music.pause(); return; }
-    if (!music) { music = new Audio("xmas-song.mp3"); music.loop = true; music.preload = "auto"; }
-    music.volume = Math.min(1, Math.max(0, (s.xmasVol ?? 15) / 100));
-    const p = music.play(); if (p && p.catch) p.catch(() => {
-      if (armed) return; armed = true;           // если звук ещё не разрешён, стартуем с первого нажатия/клика
-      const go = () => { armed = false; document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); musicSync(); };
-      document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
-    });
+    vol = Math.min(1, Math.max(0, (s.xmasVol ?? 15) / 100));
+    const want = on && s.xmasMusic !== false && vol > 0 && !document.hidden;
+    if (!want) { musicStop(); return; }
+    if (!tracks) tracks = [mkTrack(), mkTrack()];
+    const a = tracks[cur];
+    if (a.paused) {
+      a.volume = vol;
+      const p = a.play(); if (p && p.catch) p.catch(() => {
+        if (armed) return; armed = true;          // звук ещё не разрешён: стартуем с первого нажатия/клика
+        const go = () => { armed = false; document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); musicSync(); };
+        document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
+      });
+    } else if (!fading) a.volume = vol;
+    if (!timer) timer = setInterval(tick, 150);
   }
-  document.addEventListener("visibilitychange", () => { if (music && document.hidden) music.pause(); else musicSync(); });
+  document.addEventListener("visibilitychange", musicSync);
 
   function apply() {
     const s = (typeof settings !== "undefined") ? settings : {};
